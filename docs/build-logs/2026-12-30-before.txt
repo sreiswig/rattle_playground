@@ -1,0 +1,358 @@
+command: bazel build //examples/path_confinement:path_confinement
+cwd: /workspace
+branch: cursor/rattle-path-confinement-52db
+commit: d7a2072182f70ccc727fddb25f01d2e782078e93
+rattle commit used for this build: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+compiler: /tmp/rattle-build/src/rattle/build/rattle
+exit code: 1
+note: trimmed to errors and open goals; full Bazel progress lines omitted
+
+ERROR: /workspace/examples/path_confinement/BUILD.bazel:6:15: Checking the theorem of //examples/path_confinement:path_confinement failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //examples/path_confinement:path_confinement) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name path_confinement --output bazel-out/k8-fastbuild/bin/examples/path_confinement/path_confinement.theorem --threads 12 ... (remaining 114 arguments skipped)
+error: expected type `all_segment_ok (scan cur []) ≡ true`, but this has type `all_segment_ok (scan cur []) ≡ all_segment_ok (scan cur [])`
+  --> examples/path_confinement/proofs/Paths.antt:50:16
+   |
+50 |         true ↦ refl
+   |                ^^^^
+      computed as far as they go, the two types differ only where one has `true` (expected) and the other has `(all_segment_ok (cond (is_eq (compare (length cur) 0)) [] (reverse_aux cur [] ∷ [])))`
+      (found)
+      (to paste this, add: from Prim.Native.Nat use compare; from native.Compare use is_eq; from std.List use reverse_aux)
+
+error: check the values shown by hand: change the goal if they break it, or list a lemma that rules them out; list the hypothesis that the call needs, or take `only` out
+   --> examples/path_confinement/proofs/Paths.antt:104:24
+    |
+104 |         None ↦ absurd (grind only (base_ok))
+    |                        ^^^^^^^^^^^^^^^^^^^^
+      under `only` the hypotheses are just those that the goal binds: `grind` found no proof, and could not check its values, so these may not break the goal: the goal fails, where it asks for `⊥`, at `base` = `[]`, `segments base` = `[]`, `is_absolute base` = `false`, `normalize (is_absolute base) (segments base)` = `Some x''`, `is_some (normalize (is_absolute base) (segments base))` = `true`
+
+error: list a lemma about the terms that it did not look into; list the hypothesis that the call needs, or take `only` out — under `only` the hypotheses are just those that the goal binds
+   --> examples/path_confinement/proofs/Paths.antt:124:37
+    |
+124 |     (length stack, [], keep, omega, grind only (hit, length-take (length stack) stack), refl)
+    |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      `grind` found no proof of `done ≡ take (length stack) stack ++ []`. It did not look into `take (length stack) stack ++ []`, `take (length stack) stack`, whether `done` is `take (length stack) stack ++ []`
+
+error: list a lemma about the terms that it did not look into; list the hypothesis that the call needs, or take `only` out — under `only` the hypotheses are just those that the goal binds
+   --> examples/path_confinement/proofs/Paths.antt:195:36
+    |
+195 |                     None ↦ absurd (grind only hit)
+    |                                    ^^^^^^^^^^^^^^
+      `grind` found no proof. It did not look into `normalize (is_absolute base) (segments base)`, `length {A = ℕ} x9`, `scan [] x9`, so these may not break the goal: the goal fails, where it asks for `⊥`, at `base` = `x8 ∷ x9`, `requested` = `[]`, `path` = `46 ∷ []`, `length base` = `1`, `eqb (length base) 0` = `false`, `is_absolute requested` = `false`, `is_absolute base` = `false`,
+        `normalize (is_absolute base) (segments base)` = `Some x3`, `confined base requested` = `Ok path`, `segments requested` = `[]`, and 4 more terms
+
+error: record `Rattle.path_confinement.crate.needs.confine-known-15` has no field `value`
+  --> examples/path_confinement/proofs/Lib.antt:28:15
+   |
+28 |     elim known.value [
+   |               ^^^^^^
+      the fields that can be named here are `before`, `drop-stack`, `ranges-match-apply_segments`, `drop-value`, `match-apply_segments`, `borrow-apply_segments`, `collect_segments`, `apply_segments`, `ranges-returned-stack`, `is_absolute-absolute`, `new-stack`, `if-is_absolute`, `is_absolute`, `if-is_empty`, `is_empty`, `this-call`, `args`, `target`, `target-width`, `wide_words`, `ranges`
+
+error: `collect_segments` has goals that its tactic doesn't prove
+  --> examples/path_confinement/src/lib.rt:51:1
+   |
+51 | fn collect_segments(path: &[u8]) -> Vec<Vec<u8>>
+   | ^
+    given scan : collect_segments-scan → Type κ
+    given scan-measure : collect_segments-scan-measure → ℕ
+    given skip : collect_segments-skip → Type κ
+    given skip-measure : collect_segments-skip-measure → ℕ
+    given name : collect_segments-name → Type κ
+    given name-measure : collect_segments-name-measure → ℕ
+      -- collect_segments-scan is { this-call : ThisCall; args : { path : slice-RefSlice-Value ℕ; }; path : slice-RefSlice-Value ℕ; segs : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; segs-initial : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; i : ℕ; i-initial : ℕ; target : Target; }
+      -- collect_segments-scan-measure is { args : { path : List ℕ; }; path : List ℕ; segs : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; i : ℕ; }
+      -- collect_segments-skip is { this-call : ThisCall; args : { path : slice-RefSlice-Value ℕ; }; path : slice-RefSlice-Value ℕ; segs : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; i : ℕ; i-initial : ℕ; target : Target; }
+      -- collect_segments-skip-measure is { args : { path : List ℕ; }; path : List ℕ; segs : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; i : ℕ; }
+      -- collect_segments-name is { this-call : ThisCall; args : { path : slice-RefSlice-Value ℕ; }; path : slice-RefSlice-Value ℕ; segs : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; i : ℕ; i-initial : ℕ; start : ℕ; target : Target; }
+      -- collect_segments-name-measure is { args : { path : List ℕ; }; path : List ℕ; segs : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; i : ℕ; start : ℕ; }
+      this-call : ThisCall
+      args : { path : slice-RefSlice-Value ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { path-length : (2 * (length args.path.now)) < (address_space target); path-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.path.now; }
+      new-segs : { result : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; ensures : { value : ⟦result ≡ []⟧ where result = new-segs.result; }; range-facts : vec-Vec-facts (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value target (λ item. vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 8)) (λ item. NoFact) item) (λ item. NoFact) new-segs.result; }
+      scan : { segs : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; i : ℕ; invariant : collect_segments.scan { this-call = this-call; args = args; path = args.path; segs = scan.segs; i = scan.i; segs-initial = new-segs.result; i-initial = 0; target = target; }; }
+      ranges-scan : { segs-facts : vec-Vec-facts (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value target (λ item. vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 8)) (λ item. NoFact) item) (λ item. NoFact) scan.segs; i : scan.i < (address_space target); }
+      len : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.path, result = len.result; }; range : len.result < (address_space target); }
+      scan-test : { is : scan.i < len.result; }
+      skip : { i : ℕ; invariant : collect_segments.skip { this-call = this-call; args = args; path = args.path; segs = scan.segs; i = skip.i; i-initial = scan.i; target = target; }; }
+      ranges-skip : { i : skip.i < (address_space target); }
+      len-2 : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.path, result = len-2.result; }; range : len-2.result < (address_space target); }
+      if-i-len : { is : skip.i < len-2.result; }
+      element-path : { value : ℕ; is : get_elem? args.path.now skip.i ≡ Some element-path.value; }
+      ranges-path : { value : element-path.value < (2 ^ 8); }
+      if-path-eq47 : { is : element-path.value ≡ 47; }
+      i : { result : ℕ; is : i.result ≡ skip.i + 1; range : i.result < (address_space target); }
+      -- no longer known: if-i-len, element-path, ranges-path, if-path-eq47, i
+      not-then-i-len : { branch :
+      | inl way
+        if-i-len : { is : len-2.result ≤ skip.i; }
+      | inr way
+        if-i-len : { is : skip.i < len-2.result; }
+        element-path : { value : ℕ; is : get_elem? args.path.now skip.i ≡ Some element-path.value; }
+        ranges-path : { value : element-path.value < (2 ^ 8); }
+        if-path-eq47 : { is : ¬ (element-path.value ≡ 47); }
+      }
+      len-3 : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.path, result = len-3.result; }; range : len-3.result < (address_space target); }
+      if-i-len-2 : { is : ¬ (skip.i ≡ len-3.result); }
+      name : { i : ℕ; invariant : collect_segments.name { this-call = this-call; args = args; path = args.path; segs = scan.segs; i = name.i; start = skip.i; i-initial = skip.i; target = target; }; }
+      ranges-name : { i : name.i < (address_space target); }
+      len-4 : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.path, result = len-4.result; }; range : len-4.result < (address_space target); }
+      if-i-len-3 : { is : name.i < len-4.result; }
+      element-path : { value : ℕ; is : get_elem? args.path.now name.i ≡ Some element-path.value; }
+      ranges-path : { value : element-path.value < (2 ^ 8); }
+      if-path-ne47 : { is : ¬ (element-path.value ≡ 47); }
+      i : { result : ℕ; is : i.result ≡ name.i + 1; range : i.result < (address_space target); }
+      -- no longer known: if-i-len-3, element-path, ranges-path, if-path-ne47, i
+      not-then-i-len-2 : { branch :
+      | inl way
+        if-i-len-3 : { is : len-4.result ≤ name.i; }
+      | inr way
+        if-i-len-3 : { is : name.i < len-4.result; }
+        element-path : { value : ℕ; is : get_elem? args.path.now name.i ≡ Some element-path.value; }
+        ranges-path : { value : element-path.value < (2 ^ 8); }
+        if-path-ne47 : { is : element-path.value ≡ 47; }
+      }
+      index : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦picks self slice result⟧ where self = { start = skip.i; end = name.i; }, slice = args.path, result = index.result; }; range-length : (2 * (length index.result.now)) < (address_space target); range-items : EachItem ℕ (λ item. item < (2 ^ 8)) index.result.now; }
+      copy_bytes : { result : vec-Vec-Value ℕ alloc-Global-Value; ensures : { value : ⟦result ≡ src.now⟧ where src = index.result, result = copy_bytes.result; }; range-facts; }
+      borrow-push : { new : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; }
+      push : { result : ⊤; ensures : { value : ⟦self.new ≡ self.old ++ [ value ]⟧ where self = { old = scan.segs; new = borrow-push.new; }, value = copy_bytes.result; }; }
+      ranges-returned-segs : { segs-facts; }
+    goal scan-smaller, line 56 : (collect_segments.scan-measure { args = { path = args.path.now; }; path = args.path.now; segs = borrow-push.new; i = name.i; }) < (collect_segments.scan-measure { args = { path = args.path.now; }; path = args.path.now; segs = scan.segs; i = scan.i; })
+      -- no longer known: scan-test, skip, ranges-skip, len-2, not-then-i-len, len-3, if-i-len-2, name, ranges-name, len-4, not-then-i-len-2, index, copy_bytes, borrow-push, push, ranges-returned-segs
+      after-scan : { i : ℕ; branch :
+      | inl way
+        scan-test : { is : scan.i < len.result; }
+        skip : { i : ℕ; invariant : collect_segments.skip { this-call = this-call; args = args; path = args.path; segs = scan.segs; i = skip.i; i-initial = scan.i; target = target; }; }
+        ranges-skip : { i : skip.i < (address_space target); }
+        len-2 : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.path, result = len-2.result; }; range : len-2.result < (address_space target); }
+        not-then-i-len : { branch :
+        | inl way
+          if-i-len : { is : len-2.result ≤ skip.i; }
+        | inr way
+          if-i-len : { is : skip.i < len-2.result; }
+          element-path : { value : ℕ; is : get_elem? args.path.now skip.i ≡ Some element-path.value; }
+          ranges-path : { value : element-path.value < (2 ^ 8); }
+          if-path-eq47 : { is : ¬ (element-path.value ≡ 47); }
+        }
+        len-3 : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.path, result = len-3.result; }; range : len-3.result < (address_space target); }
+        if-i-len-2 : { is : skip.i ≡ len-3.result; }
+        i-is : after-scan.i ≡ skip.i
+      | inr way
+        scan-test : { is : len.result ≤ scan.i; }
+        i-is : after-scan.i ≡ scan.i
+      }
+      ranges-after-scan : { i : after-scan.i < (address_space target); }
+    goal returns, line 69 : ⟦result ≡ specs.segments path.now⟧ where path = args.path, result = scan.segs
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.path_confinement.crate.needs use collect_segments-scan-smaller-goal
+      pub collect_segments-scan-smaller {𝓁} : collect_segments-scan-smaller-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      collect_segments-scan-smaller known = grind_qf
+
+error: `apply_segments` has goals that its tactic doesn't prove
+  --> examples/path_confinement/src/lib.rt:73:1
+   |
+73 | fn apply_segments(
+   | ^
+    given apply : apply_segments-apply → Type κ
+    given apply-measure : apply_segments-apply-measure → ℕ
+      -- apply_segments-apply is { this-call : ThisCall; args : { stack : MutValue (vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value); floor : ℕ; root : Bool; segs : RefValue (vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value); }; stack : MutValue (vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value); stack-initial : MutValue (vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value); floor : ℕ; root : Bool; segs : RefValue (vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value); i : ℕ; i-initial : ℕ; target : Target; }
+      -- apply_segments-apply-measure is { args : { stack : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; floor : ℕ; root : Bool; segs : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; }; stack : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; floor : ℕ; root : Bool; segs : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; i : ℕ; }
+      this-call : ThisCall
+      args : { stack : MutValue (vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value); floor : ℕ; root : Bool; segs : RefValue (vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value); }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { stack-facts : vec-Vec-facts (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value target (λ item. vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 8)) (λ item. NoFact) item) (λ item. NoFact) args.stack.old; floor : args.floor < (address_space target); segs-facts : vec-Vec-facts (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value target (λ item. vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 8)) (λ item. NoFact) item) (λ item. NoFact) args.segs.now; }
+    goal apply-init, line 87 : apply_segments.apply { this-call = this-call; args = args; stack = args.stack; floor = args.floor; root = args.root; segs = args.segs; i = 0; stack-initial = args.stack; i-initial = 0; target = target; }
+      apply : { stack : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; i : ℕ; invariant : apply_segments.apply { this-call = this-call; args = args; stack = { old = apply.stack; new = args.stack.new; }; floor = args.floor; root = args.root; segs = args.segs; i = apply.i; stack-initial = args.stack; i-initial = 0; target = target; }; }
+      ranges-apply : { stack-facts; i : apply.i < (address_space target); }
+      len : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.segs, result = len.result; }; range : len.result < (address_space target); }
+      apply-test : { is : apply.i < len.result; }
+      deref : { result : slice-RefSlice-Value (vec-Vec-Value ℕ alloc-Global-Value); ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = args.segs.now; }, result = deref.result; }; range-length : (length deref.result.now) < (address_space target); range-items-facts : EachItem (vec-Vec-Value ℕ alloc-Global-Value) (λ item. vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 8)) (λ item. NoFact) item) deref.result.now; }
+      element-value : { value : vec-Vec-Value ℕ alloc-Global-Value; is : get_elem? deref.result.now apply.i ≡ Some element-value.value; }
+      ranges-value : { value-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 8)) (λ item. NoFact) element-value.value; }
+      as_slice-seg : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦result.now ≡ self.now⟧ where self = { now = element-value.value; }, result = as_slice-seg.result; }; range-length; range-items : EachItem ℕ (λ item. item < (2 ^ 8)) as_slice-seg.result.now; }
+      is_dot : { result : Bool; ensures : { value : ⟦result ≡ specs.is_dot seg.now⟧ where seg = as_slice-seg.result, result = is_dot.result; }; }
+      if-is_dot : { is : is_dot.result ≡ true; }
+      -- no longer known: if-is_dot
+      if-is_dot : { is : is_dot.result ≡ false; }
+      is_dotdot : { result : Bool; ensures : { value : ⟦result ≡ specs.is_dotdot seg.now⟧ where seg = as_slice-seg.result, result = is_dotdot.result; }; }
+      if-is_dotdot : { is : is_dotdot.result ≡ true; }
+      len-then-is_dotdot : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = { now = apply.stack; }, result = len-then-is_dotdot.result; }; range : len-then-is_dotdot.result < (address_space target); }
+      if-len-floor : { is : len-then-is_dotdot.result ≡ args.floor; }
+      if-root : { is : args.root ≡ true; }
+      -- no longer known: if-root
+      if-root : { is : args.root ≡ false; }
+      end-stack : args.stack.new ≡ apply.stack
+    goal returns-else-root, line 96 : ⟦elim (specs.walk floor root stack.old segs.now) [ None ↦ result ≡ Err types.Escape | Some done ↦ result ≡ Ok tt × stack.new ≡ done ]⟧ where stack = args.stack, floor = args.floor, root = args.root, segs = args.segs, result = result-Result-make-Err ⊤ Reject-Value Reject-make-Escape
+      -- no longer known: if-len-floor, if-root, end-stack
+      if-len-floor : { is : ¬ (len-then-is_dotdot.result ≡ args.floor); }
+      len-else-len-floor : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = { now = apply.stack; }, result = len-else-len-floor.result; }; range : len-else-len-floor.result < (address_space target); }
+      if-floor-len : { is : args.floor < len-else-len-floor.result; }
+      borrow-pop : { new : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; }
+      pop : { result : option-Option-Value (vec-Vec-Value ℕ alloc-Global-Value); ensures : ⟦last : result ≡ specs.vec.get_elem? self.old (length self.old - 1); rest : self.new ≡ take (length self.old - 1) self.old; some : result ≡ None → length self.old ≡ 0⟧ where self = { old = apply.stack; new = borrow-pop.new; }, result = pop.result; range-variants : { Some : (this-field-0 : vec-Vec-Value ℕ alloc-Global-Value) → (pop.result ≡ option-Option-make-Some (vec-Vec-Value ℕ alloc-Global-Value) this-field-0) → vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 8)) (λ item. NoFact) this-field-0; }; }
+      ranges-returned-stack : { stack-facts; }
+      drop-value : ⟦dropped self⟧ where self = pop.result
+      -- no longer known: if-floor-len, borrow-pop, pop, ranges-returned-stack, drop-value
+      if-floor-len : { is : len-else-len-floor.result ≤ args.floor; }
+      end-stack : args.stack.new ≡ apply.stack
+      -- no longer known: if-is_dotdot, len-then-is_dotdot, if-len-floor, len-else-len-floor, if-floor-len, end-stack
+      if-is_dotdot : { is : is_dotdot.result ≡ false; }
+      copy_bytes : { result : vec-Vec-Value ℕ alloc-Global-Value; ensures : { value : ⟦result ≡ src.now⟧ where src = as_slice-seg.result, result = copy_bytes.result; }; range-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 8)) (λ item. NoFact) copy_bytes.result; }
+      borrow-push : { new : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; }
+      push : { result : ⊤; ensures : { value : ⟦self.new ≡ self.old ++ [ value ]⟧ where self = { old = apply.stack; new = borrow-push.new; }, value = copy_bytes.result; }; }
+      ranges-returned-stack : { stack-facts; }
+      -- no longer known: if-is_dot, is_dotdot, if-is_dotdot, copy_bytes, borrow-push, push, ranges-returned-stack
+      if-is_dot : { stack : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; i : ℕ; branch :
+      | inl way
+        if-is_dot : { is : is_dot.result ≡ true; }
+        i : { result : ℕ; is : i.result ≡ apply.i + 1; range : i.result < (address_space target); }
+        stack-is : if-is_dot.stack ≡ apply.stack
+        i-is : if-is_dot.i ≡ i.result
+      | inr way
+        if-is_dot : { is : is_dot.result ≡ false; }
+        is_dotdot : { result : Bool; ensures : { value : ⟦result ≡ specs.is_dotdot seg.now⟧ where seg = as_slice-seg.result, result = is_dotdot.result; }; }
+        if-is_dotdot : { stack : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; i : ℕ; branch :
+        | inl way
+          if-is_dotdot : { is : is_dotdot.result ≡ true; }
+          len-then-is_dotdot : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = { now = apply.stack; }, result = len-then-is_dotdot.result; }; range : len-then-is_dotdot.result < (address_space target); }
+          if-len-floor : { stack : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; i : ℕ; branch :
+          | inl way
+            if-len-floor : { is : len-then-is_dotdot.result ≡ args.floor; }
+            if-root : { is : args.root ≡ true; }
+            i : { result : ℕ; is : i.result ≡ apply.i + 1; range : i.result < (address_space target); }
+            stack-is : if-len-floor.stack ≡ apply.stack
+            i-is : if-len-floor.i ≡ i.result
+          | inr way
+            if-len-floor : { is : ¬ (len-then-is_dotdot.result ≡ args.floor); }
+            len-else-len-floor : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = { now = apply.stack; }, result = len-else-len-floor.result; }; range : len-else-len-floor.result < (address_space target); }
+            if-floor-len : { is : args.floor < len-else-len-floor.result; }
+            borrow-pop : { new : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; }
+            pop : { result : option-Option-Value (vec-Vec-Value ℕ alloc-Global-Value); ensures : ⟦last : result ≡ specs.vec.get_elem? self.old (length self.old - 1); rest : self.new ≡ take (length self.old - 1) self.old; some : result ≡ None → length self.old ≡ 0⟧ where self = { old = apply.stack; new = borrow-pop.new; }, result = pop.result; range-variants; }
+            ranges-returned-stack : { stack-facts; }
+            drop-value : ⟦dropped self⟧ where self = pop.result
+            i : { result : ℕ; is : i.result ≡ apply.i + 1; range : i.result < (address_space target); }
+            stack-is : if-len-floor.stack ≡ borrow-pop.new
+            i-is : if-len-floor.i ≡ i.result
+          }
+          ranges-if-len-floor : { stack-facts; i; }
+          stack-is : if-is_dotdot.stack ≡ if-len-floor.stack
+          i-is : if-is_dotdot.i ≡ if-len-floor.i
+        | inr way
+          if-is_dotdot : { is : is_dotdot.result ≡ false; }
+          copy_bytes : { result : vec-Vec-Value ℕ alloc-Global-Value; ensures : { value : ⟦result ≡ src.now⟧ where src = as_slice-seg.result, result = copy_bytes.result; }; range-facts; }
+          borrow-push : { new : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; }
+          push : { result : ⊤; ensures : { value : ⟦self.new ≡ self.old ++ [ value ]⟧ where self = { old = apply.stack; new = borrow-push.new; }, value = copy_bytes.result; }; }
+          ranges-returned-stack : { stack-facts; }
+          i : { result : ℕ; is : i.result ≡ apply.i + 1; range : i.result < (address_space target); }
+          stack-is : if-is_dotdot.stack ≡ borrow-push.new
+          i-is : if-is_dotdot.i ≡ i.result
+        }
+        ranges-if-is_dotdot : { stack-facts; i; }
+        stack-is : if-is_dot.stack ≡ if-is_dotdot.stack
+        i-is : if-is_dot.i ≡ if-is_dotdot.i
+      }
+      ranges-if-is_dot : { stack-facts; i; }
+      -- no longer known: apply-test, deref, element-value, ranges-value, as_slice-seg, is_dot, if-is_dot, ranges-if-is_dot
+      apply-test : { is : len.result ≤ apply.i; }
+      end-stack : args.stack.new ≡ apply.stack
+    goal returns, line 109 : ⟦elim (specs.walk floor root stack.old segs.now) [ None ↦ result ≡ Err types.Escape | Some done ↦ result ≡ Ok tt × stack.new ≡ done ]⟧ where stack = args.stack, floor = args.floor, root = args.root, segs = args.segs, result = result-Result-make-Ok ⊤ Reject-Value { }
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.path_confinement.crate.needs use apply_segments-apply-init-goal
+      pub apply_segments-apply-init {𝓁} : apply_segments-apply-init-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      apply_segments-apply-init known = grind_qf
+
+error: `join_segments` has goals that its tactic doesn't prove
+   --> examples/path_confinement/src/lib.rt:113:1
+    |
+113 | fn join_segments(absolute: bool, segs: &Vec<Vec<u8>>) -> Vec<u8>
+    | ^
+    given join : join_segments-join → Type κ
+    given join-measure : join_segments-join-measure → ℕ
+      -- join_segments-join is { this-call : ThisCall; args : { absolute : Bool; segs : RefValue (vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value); }; segs : RefValue (vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value); out : vec-Vec-Value ℕ alloc-Global-Value; out-initial : vec-Vec-Value ℕ alloc-Global-Value; i : ℕ; i-initial : ℕ; target : Target; }
+      -- join_segments-join-measure is { args : { absolute : Bool; segs : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; }; segs : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; out : vec-Vec-Value ℕ alloc-Global-Value; i : ℕ; }
+      this-call : ThisCall
+      args : { absolute : Bool; segs : RefValue (vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value); }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { segs-facts : vec-Vec-facts (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value target (λ item. vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 8)) (λ item. NoFact) item) (λ item. NoFact) args.segs.now; }
+      new-out : { result : vec-Vec-Value ℕ alloc-Global-Value; ensures : { value : ⟦result ≡ []⟧ where result = new-out.result; }; range-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 8)) (λ item. NoFact) new-out.result; }
+      if-absolute : { out : vec-Vec-Value ℕ alloc-Global-Value; branch :
+      | inl way
+        if-absolute : { is : args.absolute ≡ true; }
+        borrow-push : { new : vec-Vec-Value ℕ alloc-Global-Value; }
+        push : { result : ⊤; ensures : { value : ⟦self.new ≡ self.old ++ [ value ]⟧ where self = { old = new-out.result; new = borrow-push.new; }, value = 47; }; }
+        ranges-returned-out : { out-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 8)) (λ item. NoFact) borrow-push.new; }
+        out-is : if-absolute.out ≡ borrow-push.new
+      | inr way
+        if-absolute : { is : args.absolute ≡ false; }
+        out-is : if-absolute.out ≡ new-out.result
+      }
+      ranges-if-absolute : { out-facts; }
+      is_empty : { result : Bool; ensures : { value : ⟦result ≡ eqb (length self.now) 0⟧ where self = args.segs, result = is_empty.result; }; }
+      if-is_empty : { is : is_empty.result ≡ true; }
+      if-not-absolute : { out : vec-Vec-Value ℕ alloc-Global-Value; branch :
+      | inl way
+        if-not-absolute : { is : args.absolute ≡ false; }
+        borrow-push-then-not-absolute : { new : vec-Vec-Value ℕ alloc-Global-Value; }
+        push-then-not-absolute : { result : ⊤; ensures : { value : ⟦self.new ≡ self.old ++ [ value ]⟧ where self = { old = if-absolute.out; new = borrow-push-then-not-absolute.new; }, value = 46; }; }
+        ranges-returned-out : { out-facts; }
+        out-is : if-not-absolute.out ≡ borrow-push-then-not-absolute.new
+      | inr way
+        if-not-absolute : { is : args.absolute ≡ true; }
+        out-is : if-not-absolute.out ≡ if-absolute.out
+      }
+      ranges-if-not-absolute : { out-facts; }
+      -- no longer known: if-is_empty, if-not-absolute, ranges-if-not-absolute
+      if-is_empty : { is : is_empty.result ≡ false; }
+      join : { out : vec-Vec-Value ℕ alloc-Global-Value; i : ℕ; invariant : join_segments.join { this-call = this-call; args = args; segs = args.segs; out = join.out; i = join.i; out-initial = if-absolute.out; i-initial = 0; target = target; }; }
+      ranges-join : { out-facts; i : join.i < (address_space target); }
+      len : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.segs, result = len.result; }; range : len.result < (address_space target); }
+      join-test : { is : join.i < len.result; }
+      if-i-gt0 : { out : vec-Vec-Value ℕ alloc-Global-Value; branch :
+      | inl way
+        if-i-gt0 : { is : 0 < join.i; }
+        borrow-push-then-i-gt0 : { new : vec-Vec-Value ℕ alloc-Global-Value; }
+        push-then-i-gt0 : { result : ⊤; ensures : { value : ⟦self.new ≡ self.old ++ [ value ]⟧ where self = { old = join.out; new = borrow-push-then-i-gt0.new; }, value = 47; }; }
+        ranges-returned-out : { out-facts; }
+        out-is : if-i-gt0.out ≡ borrow-push-then-i-gt0.new
+      | inr way
+        if-i-gt0 : { is : join.i ≤ 0; }
+        out-is : if-i-gt0.out ≡ join.out
+      }
+      ranges-if-i-gt0 : { out-facts; }
+      deref : { result : slice-RefSlice-Value (vec-Vec-Value ℕ alloc-Global-Value); ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = args.segs.now; }, result = deref.result; }; range-length : (length deref.result.now) < (address_space target); range-items-facts : EachItem (vec-Vec-Value ℕ alloc-Global-Value) (λ item. vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 8)) (λ item. NoFact) item) deref.result.now; }
+      element-value : { value : vec-Vec-Value ℕ alloc-Global-Value; is : get_elem? deref.result.now join.i ≡ Some element-value.value; }
+      ranges-value : { value-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 8)) (λ item. NoFact) element-value.value; }
+      as_slice : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦result.now ≡ self.now⟧ where self = { now = element-value.value; }, result = as_slice.result; }; range-length; range-items : EachItem ℕ (λ item. item < (2 ^ 8)) as_slice.result.now; }
+      borrow-extend_from_copies : { new : vec-Vec-Value ℕ alloc-Global-Value; }
+      extend_from_copies : { result : ⊤; ensures : { value : ⟦self.new ≡ self.old ++ values.now⟧ where self = { old = if-i-gt0.out; new = borrow-extend_from_copies.new; }, values = as_slice.result; }; }
+      ranges-returned-out : { out-facts; }
+      i : { result : ℕ; is : i.result ≡ join.i + 1; range : i.result < (address_space target); }
+      -- no longer known: join-test, if-i-gt0, ranges-if-i-gt0, deref, element-value, ranges-value, as_slice, borrow-extend_from_copies, extend_from_copies, ranges-returned-out, i
+      join-test : { is : len.result ≤ join.i; }
+    goal returns, line 134 : ⟦result ≡ specs.join absolute segs.now⟧ where absolute = args.absolute, segs = args.segs, result = join.out
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.path_confinement.crate.needs use join_segments-returns-goal
+      pub join_segments-returns {𝓁} : join_segments-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      join_segments-returns known = grind_qf
+
+found 8 errors
+Target //examples/path_confinement:path_confinement failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 17.096s, Critical Path: 14.97s
+INFO: 5 processes: 62 action cache hit, 4 internal, 1 local.
+ERROR: Build did NOT complete successfully
