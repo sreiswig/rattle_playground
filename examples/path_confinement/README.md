@@ -10,12 +10,29 @@ through a symlink; that is outside this claim.
 ## What it accepts and rejects
 
 - Empty `base` is rejected.
-- An absolute `requested` path (leading `/`) is rejected.
+- An absolute `requested` path (leading `/`, including `//`) is rejected.
 - `.`, `..`, repeated separators, and empty segments are handled by splitting
   on `/` and walking a stack of names.
-- `..` that would climb above the normalized base is rejected.
+- `..` that would climb above the normalized base is rejected, including
+  `../` and `a/../../etc`.
+- A base that itself contains `..` is normalized before the request is walked.
 - On success the result is the normalized base followed only by normal
   segments (nonempty names that are not `.` or `..`).
+- `/a/b` and a request `bc` produce `/a/b/bc`. A string prefix is not treated
+  as a path prefix.
+
+## Byte policy
+
+`/` (byte 47) is the only separator. These bytes are ordinary name bytes and
+are preserved, not rejected and not decoded:
+
+- NUL (0)
+- backslash (92)
+- `%` (37), so `%2e%2e` is a normal segment, not `..`
+
+A segment is `.` or `..` only when its bytes are exactly those names.
+
+## Contract
 
 The contract in [`src/lib.rt`](src/lib.rt) states three things:
 
@@ -24,19 +41,23 @@ The contract in [`src/lib.rt`](src/lib.rt) states three things:
 3. **Completeness.** A nonempty base that normalizes, plus a relative request
    with no `..` segment, is accepted.
 
+The doc comment on `confine` matches that completeness clause. It does not
+claim that every request whose `..` segments stay inside the base is accepted.
+
 ## Proof status
 
-**Not passed.** The compiler was built, and the crate was submitted to
-`bazel build`. AnTT refused some lemmas in `proofs/Paths.antt`, and the
-default tactic left goals open on `collect_segments`, `apply_segments`, and
-`join_segments`. Run `make check` after building the compiler. The proof
-counts as passed only when that command exits 0.
+**Not passed.** The compiler was built from commit
+`3237c1496bb7566637d2bacf51c67d8c984d4e56`, and the crate was submitted to
+`bazel build`. The last build exited 1. Run `make check` after building the
+compiler. The proof counts as passed only when that command exits 0.
+
+`make model-cases` checks the edge cases above against a Python model of the
+spec. That model is not the AnTT proof.
 
 ## Relation to property tests
 
-Sam's AI_Dispatch dispatcher already property-tests the same idea in Python
-(`GitService.resolve_repo_path`): absolute paths and `..` escapes raise, and
-any accepted result stays under the repo root. Hypothesis samples many paths;
-a Rattle proof is meant to cover every byte string the function accepts. The
-Python check also calls `realpath`, so it sees symlinks. This example
-deliberately stops at the lexical claim.
+A Python service already property-tests the same idea: absolute paths and
+`..` escapes are refused, and any accepted result stays under the root.
+Hypothesis samples many paths; a Rattle proof is meant to cover every byte
+string the function accepts. The Python check also resolves real paths, so it
+sees symlinks. This example deliberately stops at the lexical claim.

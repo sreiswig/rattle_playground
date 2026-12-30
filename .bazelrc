@@ -5,6 +5,7 @@
 try-import %workspace%/user.bazelrc
 
 # The bootstrapped compiler lives in Rattle's gitignored build/ folder.
-# The sandbox does not always see that file, so run actions locally.
+# Bazel sandboxing did not see that file, so these checks run actions locally
+# and unsandboxed. Do not treat a local check as a sandboxed build.
 build --spawn_strategy=local
 build --genrule_strategy=local

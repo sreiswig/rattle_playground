@@ -2,6 +2,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 -- Path confinement as a pure function of bytes. No filesystem and no symbolic links.
+--
+-- Byte policy, preserved rather than rejected:
+-- - `/` (47) is the only separator.
+-- - NUL (0), backslash (92), and `%` (37) are ordinary name bytes.
+-- - Percent-encoded text such as `%2e%2e` is a normal segment, not `..`.
+-- - A segment is `.` or `..` only when its bytes are exactly those names.
 
 from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
 from Rattle.path_confinement.types use Absolute, EmptyBase, Escape, Reject
@@ -9,7 +15,7 @@ from RattleGenerated.Prelude use
     Bool, Err, List, None, Ok, Option, Result, Some, [], cond, eqb, false, length, true,
     ⊤, ◌&&◌, ◌++◌, ◌∷◌, ◌≡◌, ◌||◌
 from native.Bool use eqb as eq_byte, ltb
-from native.List use take
+from native.List use drop, take
 from std.Bool use not
 from std.List use reverse
 
@@ -18,6 +24,15 @@ slash = 47
 
 abbrev pub dot : ℕ
 dot = 46
+
+abbrev pub nul : ℕ
+nul = 0
+
+abbrev pub backslash : ℕ
+backslash = 92
+
+abbrev pub percent : ℕ
+percent = 37
 
 abbrev pub is_slash : ℕ → Bool
 is_slash b = eq_byte b slash
@@ -120,6 +135,10 @@ abbrev pub is_ok : {E : Type 0} → Result (List ℕ) E → Bool
 is_ok (Ok _) = true
 is_ok (Err _) = false
 
+abbrev pub is_err : {E : Type 0} → Result (List ℕ) E → Bool
+is_err (Ok _) = false
+is_err (Err _) = true
+
 abbrev pub is_some : {A : Type 0} → Option A → Bool
 is_some (Some _) = true
 is_some None = false
@@ -131,3 +150,13 @@ harmless base requested =
     × (is_absolute requested ≡ false)
     × (no_dotdot (segments requested) ≡ true)
     × (is_some (normalize (is_absolute base) (segments base)) ≡ true)
+
+-- Rejection cases, kept apart from the normalization claim.
+abbrev pub rejects_empty_base : List ℕ → List ℕ → Type 0
+rejects_empty_base base requested =
+    (length base ≡ 0) → (confined base requested ≡ Err EmptyBase)
+
+abbrev pub rejects_absolute : List ℕ → List ℕ → Type 0
+rejects_absolute base requested =
+    (0 < length base) × (is_absolute requested ≡ true)
+      → (confined base requested ≡ Err Absolute)

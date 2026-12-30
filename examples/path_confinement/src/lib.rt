@@ -135,8 +135,9 @@ fn join_segments(absolute: bool, segs: &Vec<Vec<u8>>) -> Vec<u8>
 }
 
 /// Join `base` with `requested`. On success the result is the normalized base followed only
-/// by normal segments, so it cannot name a path outside the base. Relative requests whose
-/// `..` segments never climb above the base are accepted, including requests with no `..`.
+/// by normal segments, so it cannot name a path outside the base. A relative request with
+/// no `..` segment is accepted when the base is nonempty and itself normalizes.
+/// NUL, backslash, and `%` are ordinary name bytes. `/` is the only separator.
 #[total]
 pub fn confine(base: &[u8], requested: &[u8]) -> Result<Vec<u8>, Reject>
     ensures value { result ≡ specs.confined base.now requested.now }

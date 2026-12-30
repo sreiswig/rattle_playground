@@ -20,17 +20,6 @@ pub mod Paths
 -- Lists, slice equality, push/pop, and lengths. Path lemmas live in Paths.antt.
 pub ruleset default_tactic = (with_elements, with_lists, append_assoc, elements, lengths)
 
--- Safety and completeness follow from the functional spec, once those lemmas check.
--- Goal names below follow Rattle's usual `returns-clause-NAME` pattern; they are unchecked
--- until `make check` is run with a built compiler.
-pub confine-returns-clause-safe {𝓁} : confine-returns-clause-safe-goal {𝓁}
-confine-returns-clause-safe known =
-    elim known.value [
-        Ok path ↦ confined_stays_under known.args.base.now known.args.requested.now path
-                    (sym known.value)
-      | Err _ ↦ tt
-    ]
+-- Safety and completeness are left to the default tactic until the printed
+-- goal names are copied from a check. Guessing `known.value` was refused.
 
-pub confine-returns-clause-complete {𝓁} : confine-returns-clause-complete-goal {𝓁}
-confine-returns-clause-complete known harmless =
-    harmless_accepted known.args.base.now known.args.requested.now harmless
