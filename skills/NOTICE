@@ -1,0 +1,13 @@
+The files in this folder are copied from Anthropic's Rattle repository:
+
+  https://github.com/anthropics/rattle
+  skills/antt/SKILL.md
+  skills/rattle/SKILL.md
+  skills/rattle/references/
+
+Copyright 2026 Anthropic PBC
+SPDX-License-Identifier: Apache-2.0
+
+They are included so coding agents working in this playground can follow the
+upstream instructions. Keep this notice and the Apache-2.0 license when
+redistributing them.

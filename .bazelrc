@@ -1,0 +1,10 @@
+# Copyright 2026 Sam Reiswig
+# SPDX-License-Identifier: Apache-2.0
+
+# This takes your options for Rattle's folder.
+try-import %workspace%/user.bazelrc
+
+# The bootstrapped compiler lives in Rattle's gitignored build/ folder.
+# The sandbox does not always see that file, so run actions locally.
+build --spawn_strategy=local
+build --genrule_strategy=local

@@ -1,0 +1,36 @@
+-- Copyright 2026 Sam Reiswig
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.core.specs.Lemmas.Auto use with_elements, with_lists
+from Rattle.path_confinement.crate.needs use
+    confine-returns-clause-complete-goal, confine-returns-clause-safe-goal
+from Rattle.path_confinement.crate.proofs.Paths use confined_stays_under, harmless_accepted
+from RattleGenerated.Prelude use
+    Bool, Err, List, None, Ok, Option, Result, Some, [], length, true, ℕ, ◌≡◌
+from native.List use elements, lengths
+from std.List use append_assoc
+from std.Logic use inl, inr
+from std.Path use refl, sym
+
+pub mod Paths
+
+-- Lists, slice equality, push/pop, and lengths. Path lemmas live in Paths.antt.
+pub ruleset default_tactic = (with_elements, with_lists, append_assoc, elements, lengths)
+
+-- Safety and completeness follow from the functional spec, once those lemmas check.
+-- Goal names below follow Rattle's usual `returns-clause-NAME` pattern; they are unchecked
+-- until `make check` is run with a built compiler.
+pub confine-returns-clause-safe {𝓁} : confine-returns-clause-safe-goal {𝓁}
+confine-returns-clause-safe known =
+    elim known.value [
+        Ok path ↦ confined_stays_under known.args.base.now known.args.requested.now path
+                    (sym known.value)
+      | Err _ ↦ tt
+    ]
+
+pub confine-returns-clause-complete {𝓁} : confine-returns-clause-complete-goal {𝓁}
+confine-returns-clause-complete known harmless =
+    harmless_accepted known.args.base.now known.args.requested.now harmless

@@ -1,0 +1,35 @@
+-- Copyright 2026 Sam Reiswig
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.path_confinement.crate.given use
+    apply_segments-given, collect_segments-given, join_segments-given
+from Rattle.path_confinement.specs use join, scan, segments, walk
+from RattleGenerated.Prelude use List, length, ℕ, ◌-◌, ◌≡◌, ◌≤◌
+from native.List use drop, take
+
+abbrev pub collect_segments {𝓁} : collect_segments-given {𝓁, _}
+collect_segments = record {
+  scan = λ now. now.i ≤ length now.path.now;
+  scan-measure = λ now. length now.path - now.i;
+  skip = λ now. now.i ≤ length now.path.now;
+  skip-measure = λ now. length now.path - now.i;
+  name = λ now. now.start ≤ now.i × now.i ≤ length now.path.now;
+  name-measure = λ now. length now.path - now.i;
+}
+
+abbrev pub apply_segments {𝓁} : apply_segments-given {𝓁, _}
+apply_segments = record {
+  apply = λ now.
+      now.i ≤ length now.segs.now
+      × now.floor ≤ length now.stack.old;
+  apply-measure = λ now. length now.segs - now.i;
+}
+
+abbrev pub join_segments {𝓁} : join_segments-given {𝓁, _}
+join_segments = record {
+  join = λ now. now.i ≤ length now.segs.now;
+  join-measure = λ now. length now.segs - now.i;
+}

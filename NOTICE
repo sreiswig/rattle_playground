@@ -1,0 +1,10 @@
+rattle_playground
+Copyright 2026 Sam Reiswig
+
+This repository includes the Rattle and AnTT Agent Skills from
+https://github.com/anthropics/rattle (skills/), Copyright 2026 Anthropic PBC,
+licensed under the Apache License 2.0. Those files are copied unchanged except
+for this notice of origin.
+
+Rattle and AnTT themselves are not vendored here. Build them from the upstream
+repository when checking proofs.

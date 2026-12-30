@@ -1,0 +1,171 @@
+// Copyright 2026 Sam Reiswig
+// SPDX-License-Identifier: Apache-2.0
+
+//! Join a base directory with a requested relative path and refuse any result that would
+//! leave the base. Pure: no filesystem IO and no symbolic-link resolution.
+
+#![targets("x86_64-linux")]
+#![total]
+
+const SEP: u8 = b'/';
+const DOT: u8 = b'.';
+
+#[derive(Clone, Copy, Drop)]
+pub enum Reject {
+    EmptyBase,
+    Absolute,
+    Escape,
+}
+
+#[total]
+fn is_absolute(path: &[u8]) -> bool
+    ensures { result ≡ specs.is_absolute path.now }
+{
+    path.len() > 0 && path[0] == SEP
+}
+
+#[total]
+fn is_dot(seg: &[u8]) -> bool
+    ensures { result ≡ specs.is_dot seg.now }
+{
+    seg.len() == 1 && seg[0] == DOT
+}
+
+#[total]
+fn is_dotdot(seg: &[u8]) -> bool
+    ensures { result ≡ specs.is_dotdot seg.now }
+{
+    seg.len() == 2 && seg[0] == DOT && seg[1] == DOT
+}
+
+#[total]
+fn copy_bytes(src: &[u8]) -> Vec<u8>
+    ensures { result ≡ src.now }
+{
+    let mut out = Vec::new();
+    out.extend_from_copies(src);
+    out
+}
+
+#[total]
+fn collect_segments(path: &[u8]) -> Vec<Vec<u8>>
+    ensures { result ≡ specs.segments path.now }
+{
+    let mut segs = Vec::new();
+    let mut i = 0;
+    'scan: while i < path.len() {
+        'skip: while i < path.len() && path[i] == SEP {
+            i += 1;
+        }
+        if i == path.len() {
+            break;
+        }
+        let start = i;
+        'name: while i < path.len() && path[i] != SEP {
+            i += 1;
+        }
+        segs.push(copy_bytes(&path[start..i]));
+    }
+    segs
+}
+
+#[total]
+fn apply_segments(
+    stack: &mut Vec<Vec<u8>>,
+    floor: usize,
+    root: bool,
+    segs: &Vec<Vec<u8>>,
+) -> Result<(), Reject>
+    ensures {
+        elim (specs.walk floor root stack.old segs.now) [
+            None ↦ result ≡ Err types.Escape
+          | Some done ↦ result ≡ Ok tt × stack.new ≡ done
+        ]
+    }
+{
+    let mut i = 0;
+    'apply: while i < segs.len() {
+        let seg = segs[i].as_slice();
+        if is_dot(seg) {
+            i += 1;
+        } else if is_dotdot(seg) {
+            if stack.len() == floor {
+                if root {
+                    i += 1;
+                } else {
+                    return Err(Reject::Escape);
+                }
+            } else if floor < stack.len() {
+                let _ = stack.pop();
+                i += 1;
+            } else {
+                return Err(Reject::Escape);
+            }
+        } else {
+            stack.push(copy_bytes(seg));
+            i += 1;
+        }
+    }
+    Ok(())
+}
+
+#[total]
+fn join_segments(absolute: bool, segs: &Vec<Vec<u8>>) -> Vec<u8>
+    ensures { result ≡ specs.join absolute segs.now }
+{
+    let mut out = Vec::new();
+    if absolute {
+        out.push(SEP);
+    }
+    if segs.is_empty() {
+        if !absolute {
+            out.push(DOT);
+        }
+        return out;
+    }
+    let mut i = 0;
+    'join: while i < segs.len() {
+        if i > 0 {
+            out.push(SEP);
+        }
+        out.extend_from_copies(segs[i].as_slice());
+        i += 1;
+    }
+    out
+}
+
+/// Join `base` with `requested`. On success the result is the normalized base followed only
+/// by normal segments, so it cannot name a path outside the base. Relative requests whose
+/// `..` segments never climb above the base are accepted, including requests with no `..`.
+#[total]
+pub fn confine(base: &[u8], requested: &[u8]) -> Result<Vec<u8>, Reject>
+    ensures value { result ≡ specs.confined base.now requested.now }
+    ensures safe {
+        elim result [
+            Ok path ↦ specs.stays_under base.now path
+          | Err _ ↦ ⊤
+        ]
+    }
+    ensures complete {
+        specs.harmless base.now requested.now → specs.is_ok result ≡ true
+    }
+{
+    if base.is_empty() {
+        return Err(Reject::EmptyBase);
+    }
+    if is_absolute(requested) {
+        return Err(Reject::Absolute);
+    }
+    let absolute = is_absolute(base);
+    let mut stack = Vec::new();
+    match apply_segments(&mut stack, 0, absolute, &collect_segments(base)) {
+        Err(e) => Err(e),
+        Ok(()) => {
+            let floor = stack.len();
+            match apply_segments(&mut stack, floor, false, &collect_segments(requested)) {
+                Err(e) => Err(e),
+                Ok(()) => Ok(join_segments(absolute, &stack)),
+            }
+        }
+    }
+}
