@@ -7,8 +7,8 @@ for production.
 
 **Proof status.** The path-confinement proof has not passed. The last
 `bazel build //examples/path_confinement:path_confinement` exited 1. Do not
-claim that it passed unless a local `make check` exits 0. Open goals and
-refused lemmas are recorded in `docs/build-logs/`.
+claim that it passed unless a local `make check` exits 0. The round 3 log is
+`docs/build-logs/2026-12-31-round3.txt`.
 
 Read these before writing any Rattle or AnTT:
 

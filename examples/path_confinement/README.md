@@ -46,10 +46,15 @@ claim that every request whose `..` segments stay inside the base is accepted.
 
 ## Proof status
 
-**Not passed.** The compiler was built from commit
-`3237c1496bb7566637d2bacf51c67d8c984d4e56`, and the crate was submitted to
-`bazel build`. The last build exited 1. Run `make check` after building the
-compiler. The proof counts as passed only when that command exits 0.
+**Not passed.** The last `bazel build` exited 1. The lemmas `scan_ok` and
+`walk_extends` check. Closed goals: `apply_segments` `apply-init`,
+`collect_segments` `returns`, and `join_segments` `returns`. Still open:
+`collect_segments` `skip-preserved`, `scan-preserved`, and `scan-smaller`;
+`apply_segments` `returns-else-root`, `apply-preserved`, `returns`, and
+`returns-else-floor-len`; `join_segments` `join-preserved`; and `confine`
+`returns-clause-safe` and `returns-clause-complete`. Run `make check` after
+building the compiler. The proof counts as passed only when that command
+exits 0. See `docs/build-logs/2026-12-31-round3.txt`.
 
 `make model-cases` checks the edge cases above against a Python model of the
 spec. That model is not the AnTT proof.

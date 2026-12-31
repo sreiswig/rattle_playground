@@ -52,11 +52,14 @@ stops at the lexical claim.
 
 ### Proof status
 
-**The path-confinement proof has not passed.** A Rattle compiler was built
-from the pinned commit below, and
-`bazel build //examples/path_confinement:path_confinement` was run. The build
-exited 1. Do not treat the proof as verified until `make check` exits 0.
-Trimmed logs are in [`docs/build-logs/`](docs/build-logs/).
+**The path-confinement proof has not passed.** The latest
+`bazel build //examples/path_confinement:path_confinement` exited 1.
+`scan_ok` and `walk_extends` now check. These goals closed:
+`apply_segments` `apply-init`, `collect_segments` `returns`, and
+`join_segments` `returns`. The other loop and `confine` goals are still open.
+Do not treat the proof as verified until `make check` exits 0.
+Trimmed logs are in [`docs/build-logs/`](docs/build-logs/), including
+`2026-12-31-round3.txt`.
 
 ## Prerequisites
 
