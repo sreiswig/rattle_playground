@@ -1,0 +1,518 @@
+-- Copyright 2026 Sam Reiswig
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Lemmas about the path spec. These cite no generated goal.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.path_confinement.specs use
+    all_normal, all_segment_ok, confined, harmless, has_slash, intercalate_slash, is_absolute,
+    is_dot, is_dotdot, is_normal, is_ok, is_slash, is_some, join, no_dotdot, normalize, scan,
+    segment_ok, segments, slash, stays_under, walk
+from Rattle.path_confinement.types use Absolute, EmptyBase, Escape, Reject
+from RattleGenerated.Prelude use
+    Bool, Err, List, None, Ok, Option, Result, Some, [], cond, eqb, false, length, true,
+    ◌&&◌, ◌++◌, ◌∷◌, ◌≡◌, ◌||◌, ◌⊎◌, ⊤, inl, inr
+from native.List use
+    drop, elements, get_elem?, length-append, length-reverse, length-take, take, take-append_of_le,
+    take-length, take-take, take_of_length-le
+from std.List use append-nil, append_assoc, get, reverse, reverse-cons
+from std.Bool use not
+from std.Option use some-injective
+from std.Path use ap, refl, subst, sym, ◌∙◌
+
+pub has_slash_append : (xs ys : List ℕ) → has_slash (xs ++ ys) ≡ (has_slash xs || has_slash ys)
+unfolding has_slash
+has_slash_append [] ys = refl
+has_slash_append (b ∷ xs) ys = grind only (has_slash_append xs ys)
+
+pub has_slash_snoc : (xs : List ℕ) (b : ℕ) → has_slash (xs ++ [ b ]) ≡ (has_slash xs || is_slash b)
+has_slash_snoc xs b =
+    let step : has_slash (b ∷ []) ≡ is_slash b = grind in
+    has_slash_append xs (b ∷ []) ∙ ap (λ t. has_slash xs || t) step
+
+pub reverse_no_slash : (cur : List ℕ) → has_slash cur ≡ false → has_slash (reverse cur) ≡ false
+unfolding has_slash
+reverse_no_slash [] _ = refl
+reverse_no_slash (b ∷ rest) clean =
+    let rest_clean : has_slash rest ≡ false = grind only clean in
+    let b_ok : is_slash b ≡ false = grind only clean in
+    rw (reverse-cons b rest)
+      (has_slash_snoc (reverse rest) b
+        ∙ grind only (reverse_no_slash rest rest_clean, b_ok))
+
+pub reverse_nonempty : (cur : List ℕ) → eqb (length cur) 0 ≡ false → eqb (length (reverse cur)) 0 ≡ false
+reverse_nonempty cur nonempty = grind only (nonempty, length-reverse cur)
+
+-- `elim` on a Bool does not refine the goal, so the equation is passed in.
+pub scan_empty :
+    (cur : List ℕ) (z : Bool)
+    → has_slash cur ≡ false
+    → eqb (length cur) 0 ≡ z
+    → all_segment_ok (scan cur []) ≡ true
+unfolding scan all_segment_ok segment_ok
+scan_empty cur true clean z =
+    rw z refl
+scan_empty cur false clean z =
+    rw z (grind only (reverse_no_slash cur clean, length-reverse cur, reverse_nonempty cur z))
+
+abbrev next_cur : Bool → List ℕ → ℕ → List ℕ
+next_cur true _ _ = []
+next_cur false cur b = b ∷ cur
+
+pub next_clean :
+    (s : Bool) (cur : List ℕ) (b : ℕ)
+    → has_slash cur ≡ false
+    → is_slash b ≡ s
+    → has_slash (next_cur s cur b) ≡ false
+unfolding has_slash next_cur
+next_clean true cur b clean slash = refl
+next_clean false cur b clean slash = grind only (clean, slash)
+
+-- Case split only. The recursive call stays in `scan_ok`, on the tail `rest`.
+pub scan_step :
+    (s z : Bool) (cur : List ℕ) (b : ℕ) (rest : List ℕ)
+    → has_slash cur ≡ false
+    → is_slash b ≡ s
+    → eqb (length cur) 0 ≡ z
+    → all_segment_ok (scan (next_cur s cur b) rest) ≡ true
+    → all_segment_ok (scan cur (b ∷ rest)) ≡ true
+unfolding scan all_segment_ok segment_ok
+scan_step true true cur b rest clean slash empty continued =
+    rw (slash, empty) continued
+scan_step true false cur b rest clean slash empty continued =
+    rw (slash, empty)
+      (grind only
+        ( reverse_no_slash cur clean
+        , length-reverse cur
+        , reverse_nonempty cur empty
+        , continued
+        ))
+scan_step false z cur b rest clean slash empty continued =
+    rw slash continued
+
+pub scan_ok : (cur path : List ℕ) → has_slash cur ≡ false → all_segment_ok (scan cur path) ≡ true
+unfolding scan all_segment_ok segment_ok
+scan_ok cur [] clean = scan_empty cur (eqb (length cur) 0) clean refl
+scan_ok cur (b ∷ rest) clean =
+    let s = is_slash b in
+    scan_step s (eqb (length cur) 0) cur b rest clean refl refl
+      (scan_ok (next_cur s cur b) rest (next_clean s cur b clean refl))
+
+pub segments_ok : (path : List ℕ) → all_segment_ok (segments path) ≡ true
+unfolding segments
+segments_ok path = scan_ok [] path refl
+
+pub walk_cons :
+    (d dd : Bool)
+    → (floor : ℕ) (root : Bool) (stack : List (List ℕ)) (seg : List ℕ) (rest : List (List ℕ))
+    → no_dotdot (seg ∷ rest) ≡ true
+    → is_dot seg ≡ d
+    → is_dotdot seg ≡ dd
+    → ((done : List (List ℕ)) × (walk floor root stack rest ≡ Some done))
+    → ((done : List (List ℕ)) × (walk floor root (stack ++ [ seg ]) rest ≡ Some done))
+    → (done : List (List ℕ)) × (walk floor root stack (seg ∷ rest) ≡ Some done)
+unfolding walk
+walk_cons true dd floor root stack seg rest none dot dotdot skip push =
+    (skip.0, grind only (dot, skip.1))
+walk_cons false true floor root stack seg rest none dot dotdot skip push =
+    absurd (grind only (none, dotdot))
+walk_cons false false floor root stack seg rest none dot dotdot skip push =
+    (push.0, grind only (dot, dotdot, push.1))
+
+pub walk_no_dotdot :
+    (floor : ℕ) (root : Bool) (stack rest : List (List ℕ))
+    → no_dotdot rest ≡ true
+    → (done : List (List ℕ)) × (walk floor root stack rest ≡ Some done)
+unfolding walk no_dotdot
+walk_no_dotdot floor root stack [] _ = (stack, refl)
+walk_no_dotdot floor root stack (seg ∷ rest) none =
+    let rest_ok : no_dotdot rest ≡ true = grind only none in
+    walk_cons (is_dot seg) (is_dotdot seg) floor root stack seg rest none refl refl
+      (walk_no_dotdot floor root stack rest rest_ok)
+      (walk_no_dotdot floor root (stack ++ [ seg ]) rest rest_ok)
+
+pub harmless_finish :
+    (base requested : List ℕ)
+    → harmless base requested
+    → (n : Option (List (List ℕ)))
+    → normalize (is_absolute base) (segments base) ≡ n
+    → is_ok (confined base requested) ≡ true
+unfolding confined harmless is_ok normalize is_some
+harmless_finish base requested (nonzero, relative, no_dd, base_ok) None eq =
+    let bad : is_some {A = List (List ℕ)} None ≡ true =
+          subst (λ o. is_some {A = List (List ℕ)} o ≡ true) eq base_ok in
+    absurd (grind only bad)
+harmless_finish base requested (nonzero, relative, no_dd, base_ok) (Some base_stack) eq =
+    let base_len : eqb (length base) 0 ≡ false = grind only nonzero in
+    let (done, hit) = walk_no_dotdot (length base_stack) false base_stack (segments requested) no_dd in
+    grind only (base_len, relative, hit, eq)
+
+pub harmless_accepted :
+    (base requested : List ℕ)
+    → harmless base requested
+    → is_ok (confined base requested) ≡ true
+harmless_accepted base requested h =
+    harmless_finish base requested h (normalize (is_absolute base) (segments base)) refl
+
+pub take_take_pred :
+    (stack : List (List ℕ)) (k : ℕ)
+    → k ≤ length (take (length stack - 1) stack)
+    → take k (take (length stack - 1) stack) ≡ take k stack
+take_take_pred stack k inside =
+    take-take k (length stack - 1) stack
+    ∙ ap (λ n. take n stack) (grind only (inside, length-take (length stack - 1) stack))
+
+pub take_past_snoc :
+    (stack : List (List ℕ)) (seg : List ℕ) (k : ℕ)
+    → length stack < k
+    → k ≤ length (stack ++ [ seg ])
+    → take k (stack ++ [ seg ]) ≡ stack ++ [ seg ]
+take_past_snoc stack seg k past bound =
+    let full : k ≡ length (stack ++ [ seg ]) = omega only (past, bound, length-append stack [ seg ]) in
+    subst (λ n. take n (stack ++ [ seg ]) ≡ stack ++ [ seg ]) (sym full) (take-length (stack ++ [ seg ]))
+
+pub push_cases :
+    (floor : ℕ) (stack : List (List ℕ)) (seg : List ℕ) (k : ℕ) (extra done : List (List ℕ))
+    → floor ≤ length stack
+    → floor ≤ k
+    → k ≤ length (stack ++ [ seg ])
+    → done ≡ take k (stack ++ [ seg ]) ++ extra
+    → all_normal extra ≡ true
+    → is_normal seg ≡ true
+    → (k ≤ length stack) ⊎ (length stack < k)
+    → (k' : ℕ)
+      × (extra' : List (List ℕ))
+      × (floor ≤ k')
+      × (k' ≤ length stack)
+      × (done ≡ take k' stack ++ extra')
+      × (all_normal extra' ≡ true)
+unfolding all_normal
+push_cases floor stack seg k extra done keep floor_k k_len eq normal seg_ok (inl inside) =
+    (k, extra, floor_k, inside, eq ∙ ap (λ s. s ++ extra) (take-append_of_le k stack [ seg ] inside), normal)
+push_cases floor stack seg k extra done keep floor_k k_len eq normal seg_ok (inr past) =
+    ( length stack
+    , seg ∷ extra
+    , keep
+    , omega
+    , eq
+        ∙ ap (λ s. s ++ extra) (take_past_snoc stack seg k past k_len)
+        ∙ append_assoc stack [ seg ] extra
+        ∙ ap (λ rest. stack ++ rest) (ap (λ one. one ++ extra) (sym (append-nil [ seg ])))
+        ∙ ap (λ s. s ++ (seg ∷ extra)) (sym (take-length stack))
+    , grind only (seg_ok, normal)
+    )
+
+pub walk_extends_push :
+    (floor : ℕ) (stack : List (List ℕ)) (seg : List ℕ) (k : ℕ) (extra done : List (List ℕ))
+    → floor ≤ length stack
+    → floor ≤ k
+    → k ≤ length (stack ++ [ seg ])
+    → done ≡ take k (stack ++ [ seg ]) ++ extra
+    → all_normal extra ≡ true
+    → is_normal seg ≡ true
+    → (k' : ℕ)
+      × (extra' : List (List ℕ))
+      × (floor ≤ k')
+      × (k' ≤ length stack)
+      × (done ≡ take k' stack ++ extra')
+      × (all_normal extra' ≡ true)
+walk_extends_push floor stack seg k extra done keep floor_k k_len eq normal seg_ok =
+    let cases : (k ≤ length stack) ⊎ (length stack < k) = omega in
+    push_cases floor stack seg k extra done keep floor_k k_len eq normal seg_ok cases
+
+-- Standalone: it calls `walk_extends` only after that function is defined, and it is not
+-- part of the mutual block.
+pub pop_adjust :
+    (floor : ℕ) (stack done : List (List ℕ))
+    → ((k : ℕ)
+        × (extra : List (List ℕ))
+        × (floor ≤ k)
+        × (k ≤ length (take (length stack - 1) stack))
+        × (done ≡ take k (take (length stack - 1) stack) ++ extra)
+        × (all_normal extra ≡ true))
+    → (k : ℕ)
+      × (extra : List (List ℕ))
+      × (floor ≤ k)
+      × (k ≤ length stack)
+      × (done ≡ take k stack ++ extra)
+      × (all_normal extra ≡ true)
+pop_adjust floor stack done (k, extra, floor_k, k_len, eq, normal) =
+    ( k
+    , extra
+    , floor_k
+    , grind only (k_len, length-take (length stack - 1) stack)
+    , eq ∙ ap (λ xs. xs ++ extra) (take_take_pred stack k k_len)
+    , normal
+    )
+
+pub push_adjust :
+    (floor : ℕ) (stack : List (List ℕ)) (seg : List ℕ) (done : List (List ℕ))
+    → floor ≤ length stack
+    → (rest : List (List ℕ))
+    → all_segment_ok (seg ∷ rest) ≡ true
+    → is_dot seg ≡ false
+    → is_dotdot seg ≡ false
+    → ((k : ℕ)
+        × (extra : List (List ℕ))
+        × (floor ≤ k)
+        × (k ≤ length (stack ++ [ seg ]))
+        × (done ≡ take k (stack ++ [ seg ]) ++ extra)
+        × (all_normal extra ≡ true))
+    → (k : ℕ)
+      × (extra : List (List ℕ))
+      × (floor ≤ k)
+      × (k ≤ length stack)
+      × (done ≡ take k stack ++ extra)
+      × (all_normal extra ≡ true)
+unfolding all_segment_ok is_normal segment_ok
+push_adjust floor stack seg done keep rest ok dot dotdot (k, extra, floor_k, k_len, eq, normal) =
+    let seg_normal : is_normal seg ≡ true = grind only (ok, dot, dotdot) in
+    walk_extends_push floor stack seg k extra done keep floor_k k_len eq normal seg_normal
+
+
+
+pub walk_extends :
+    (floor : ℕ) (root : Bool) (stack rest done : List (List ℕ))
+    → floor ≤ length stack
+    → all_segment_ok rest ≡ true
+    → walk floor root stack rest ≡ Some done
+    → (k : ℕ)
+      × (extra : List (List ℕ))
+      × (floor ≤ k)
+      × (k ≤ length stack)
+      × (done ≡ take k stack ++ extra)
+      × (all_normal extra ≡ true)
+unfolding walk all_segment_ok all_normal is_normal segment_ok
+walk_extends floor root stack [] done keep _ hit =
+    let same : stack ≡ done = some-injective stack done hit in
+    ( length stack
+    , []
+    , keep
+    , omega
+    , sym same ∙ sym (take-length stack) ∙ sym (append-nil (take (length stack) stack))
+    , refl
+    )
+walk_extends floor root stack (seg ∷ rest) done keep ok hit =
+    let step :
+          is_dot seg ≡ is_dot seg
+          → (k : ℕ)
+            × (extra : List (List ℕ))
+            × (floor ≤ k)
+            × (k ≤ length stack)
+            × (done ≡ take k stack ++ extra)
+            × (all_normal extra ≡ true)
+        = elim (is_dot seg)
+            as (λ d. (is_dot seg ≡ d
+              → (k : ℕ)
+                × (extra : List (List ℕ))
+                × (floor ≤ k)
+                × (k ≤ length stack)
+                × (done ≡ take k stack ++ extra)
+                × (all_normal extra ≡ true)))
+            [ true ↦ λ dot.
+                let hit' : walk floor root stack rest ≡ Some done = grind only (hit, dot) in
+                walk_extends floor root stack rest done keep (grind only ok) hit'
+            | false ↦ λ dot.
+                let step_dd :
+                      is_dotdot seg ≡ is_dotdot seg
+                      → (k : ℕ)
+                        × (extra : List (List ℕ))
+                        × (floor ≤ k)
+                        × (k ≤ length stack)
+                        × (done ≡ take k stack ++ extra)
+                        × (all_normal extra ≡ true)
+                    = elim (is_dotdot seg)
+                        as (λ dd. (is_dotdot seg ≡ dd
+                          → (k : ℕ)
+                            × (extra : List (List ℕ))
+                            × (floor ≤ k)
+                            × (k ≤ length stack)
+                            × (done ≡ take k stack ++ extra)
+                            × (all_normal extra ≡ true)))
+                        [ true ↦ λ dotdot.
+                            let step_floor :
+                                  eqb (length stack) floor ≡ eqb (length stack) floor
+                                  → (k : ℕ)
+                                    × (extra : List (List ℕ))
+                                    × (floor ≤ k)
+                                    × (k ≤ length stack)
+                                    × (done ≡ take k stack ++ extra)
+                                    × (all_normal extra ≡ true)
+                                = elim (eqb (length stack) floor)
+                                    as (λ at_floor. (eqb (length stack) floor ≡ at_floor
+                                      → (k : ℕ)
+                                        × (extra : List (List ℕ))
+                                        × (floor ≤ k)
+                                        × (k ≤ length stack)
+                                        × (done ≡ take k stack ++ extra)
+                                        × (all_normal extra ≡ true)))
+                                    [ true ↦ λ eqf.
+                                        let step_root :
+                                              root ≡ root
+                                              → (k : ℕ)
+                                                × (extra : List (List ℕ))
+                                                × (floor ≤ k)
+                                                × (k ≤ length stack)
+                                                × (done ≡ take k stack ++ extra)
+                                                × (all_normal extra ≡ true)
+                                            = elim root
+                                                as (λ r. (root ≡ r
+                                                  → (k : ℕ)
+                                                    × (extra : List (List ℕ))
+                                                    × (floor ≤ k)
+                                                    × (k ≤ length stack)
+                                                    × (done ≡ take k stack ++ extra)
+                                                    × (all_normal extra ≡ true)))
+                                                [ true ↦ λ eqr.
+                                                    let hit' : walk floor root stack rest ≡ Some done =
+                                                          grind only (hit, dot, dotdot, eqf, eqr) in
+                                                    walk_extends floor root stack rest done keep (grind only ok) hit'
+                                                | false ↦ λ eqr. absurd (grind only (hit, dot, dotdot, eqf, eqr))
+                                                ]
+                                        in step_root refl
+                                    | false ↦ λ eqf.
+                                        let above : floor < length stack = grind only (keep, eqf) in
+                                        let shorter : floor ≤ length (take (length stack - 1) stack) =
+                                              grind only (above, length-take (length stack - 1) stack) in
+                                        let hit' : walk floor root (take (length stack - 1) stack) rest ≡ Some done =
+                                              grind only (hit, dot, dotdot, eqf, above) in
+                                        let popped =
+                                              walk_extends floor root (take (length stack - 1) stack) rest done
+                                                shorter (grind only ok) hit' in
+                                        pop_adjust floor stack done popped
+                                    ]
+                            in step_floor refl
+                        | false ↦ λ dotdot.
+                            let hit' : walk floor root (stack ++ [ seg ]) rest ≡ Some done =
+                                  grind only (hit, dot, dotdot) in
+                            let pushed =
+                                  walk_extends floor root (stack ++ [ seg ]) rest done
+                                    (grind only (keep, length-append stack [ seg ]))
+                                    (grind only ok) hit' in
+                            push_adjust floor stack seg done keep rest ok dot dotdot pushed
+                        ]
+                in step_dd refl
+            ]
+    in step refl
+
+pub walk_extends_cons :
+    (d dd at_floor r : Bool)
+    → (floor : ℕ) (root : Bool) (stack : List (List ℕ)) (seg : List ℕ)
+    → (rest done : List (List ℕ))
+    → floor ≤ length stack
+    → all_segment_ok (seg ∷ rest) ≡ true
+    → walk floor root stack (seg ∷ rest) ≡ Some done
+    → is_dot seg ≡ d
+    → is_dotdot seg ≡ dd
+    → eqb (length stack) floor ≡ at_floor
+    → root ≡ r
+    → ((k : ℕ)
+        × (extra : List (List ℕ))
+        × (floor ≤ k)
+        × (k ≤ length stack)
+        × (done ≡ take k stack ++ extra)
+        × (all_normal extra ≡ true))
+    → ((k : ℕ)
+        × (extra : List (List ℕ))
+        × (floor ≤ k)
+        × (k ≤ length (take (length stack - 1) stack))
+        × (done ≡ take k (take (length stack - 1) stack) ++ extra)
+        × (all_normal extra ≡ true))
+    → ((k : ℕ)
+        × (extra : List (List ℕ))
+        × (floor ≤ k)
+        × (k ≤ length (stack ++ [ seg ]))
+        × (done ≡ take k (stack ++ [ seg ]) ++ extra)
+        × (all_normal extra ≡ true))
+    → (k : ℕ)
+      × (extra : List (List ℕ))
+      × (floor ≤ k)
+      × (k ≤ length stack)
+      × (done ≡ take k stack ++ extra)
+      × (all_normal extra ≡ true)
+unfolding walk all_segment_ok all_normal is_normal segment_ok
+walk_extends_cons true dd at_floor r floor root stack seg rest done keep ok hit dot dotdot eqf eqr skipped popped pushed =
+    skipped
+walk_extends_cons false true true true floor root stack seg rest done keep ok hit dot dotdot eqf eqr skipped popped pushed =
+    skipped
+walk_extends_cons false true true false floor root stack seg rest done keep ok hit dot dotdot eqf eqr skipped popped pushed =
+    absurd (grind only (hit, dot, dotdot, eqf, eqr))
+walk_extends_cons false true false r floor root stack seg rest done keep ok hit dot dotdot eqf eqr skipped popped pushed =
+    let (k, extra, floor_k, k_len, eq, normal) = popped in
+    let k_old : k ≤ length stack = grind only (k_len, length-take (length stack - 1) stack) in
+    ( k
+    , extra
+    , floor_k
+    , k_old
+    , eq ∙ ap (λ xs. xs ++ extra) (take_take_pred stack k k_len)
+    , normal
+    )
+walk_extends_cons false false at_floor r floor root stack seg rest done keep ok hit dot dotdot eqf eqr skipped popped pushed =
+    let (k, extra, floor_k, k_len, eq, normal) = pushed in
+    let seg_normal : is_normal seg ≡ true = grind only (ok, dot, dotdot) in
+    walk_extends_push floor stack seg k extra done keep floor_k k_len eq normal seg_normal
+
+pub walk_appends_normal :
+    (stack rest done : List (List ℕ))
+    → all_segment_ok rest ≡ true
+    → walk (length stack) false stack rest ≡ Some done
+    → (extra : List (List ℕ)) × (done ≡ stack ++ extra) × (all_normal extra ≡ true)
+walk_appends_normal stack rest done ok hit =
+    let (k, extra, floor_k, k_len, eq, normal) =
+          walk_extends (length stack) false stack rest done omega ok hit in
+    let same : k ≡ length stack = omega only (floor_k, k_len) in
+    (extra, eq ∙ grind only (same, take-length stack), normal)
+
+pub stays_walk :
+    (base requested path : List ℕ)
+    → confined base requested ≡ Ok path
+    → (base_stack : List (List ℕ))
+    → normalize (is_absolute base) (segments base) ≡ Some base_stack
+    → (w : Option (List (List ℕ)))
+    → walk (length base_stack) false base_stack (segments requested) ≡ w
+    → stays_under base path
+unfolding confined stays_under normalize
+stays_walk base requested path hit base_stack norm None walked =
+    absurd (grind only (hit, norm, walked))
+stays_walk base requested path hit base_stack norm (Some stack) walked =
+    let (extra, eq, normal) =
+          walk_appends_normal base_stack (segments requested) stack (segments_ok requested) walked in
+    subst
+      (λ n. elim n [
+          None ↦ ⊥
+        | Some base_stack ↦
+            (extra : List (List ℕ))
+            × (all_normal extra ≡ true)
+            × (path ≡ join (is_absolute base) (base_stack ++ extra))
+        ])
+      (sym norm)
+      (extra, normal, grind only (hit, norm, walked, eq))
+
+pub stays_finish :
+    (base requested path : List ℕ)
+    → confined base requested ≡ Ok path
+    → (b a : Bool)
+    → eqb (length base) 0 ≡ b
+    → is_absolute requested ≡ a
+    → (n : Option (List (List ℕ)))
+    → normalize (is_absolute base) (segments base) ≡ n
+    → stays_under base path
+unfolding confined stays_under normalize
+stays_finish base requested path hit true a empty abs n norm =
+    absurd (grind only (hit, empty))
+stays_finish base requested path hit false true empty abs n norm =
+    absurd (grind only (hit, empty, abs))
+stays_finish base requested path hit false false empty abs None norm =
+    absurd (grind only (hit, empty, abs, norm))
+stays_finish base requested path hit false false empty abs (Some base_stack) norm =
+    stays_walk base requested path hit base_stack norm
+      (walk (length base_stack) false base_stack (segments requested)) refl
+
+pub confined_stays_under :
+    (base requested path : List ℕ)
+    → confined base requested ≡ Ok path
+    → stays_under base path
+confined_stays_under base requested path hit =
+    stays_finish base requested path hit
+      (eqb (length base) 0) (is_absolute requested) refl refl
+      (normalize (is_absolute base) (segments base)) refl

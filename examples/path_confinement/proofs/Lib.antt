@@ -1,0 +1,65 @@
+-- Copyright 2026 Sam Reiswig
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.core.specs.Lemmas.Auto use with_elements, with_lists
+from Rattle.path_confinement.crate.needs use
+    apply_segments-apply-init-goal, apply_segments-apply-preserved-goal,
+    apply_segments-returns-else-root-goal, apply_segments-returns-goal,
+    collect_segments-returns-goal, collect_segments-scan-preserved-goal,
+    collect_segments-scan-smaller-goal, collect_segments-skip-preserved-goal,
+    confine-returns-clause-complete-goal, confine-returns-clause-safe-goal,
+    join_segments-join-preserved-goal, join_segments-returns-goal
+from Rattle.path_confinement.crate.proofs.Paths use confined_stays_under, harmless_accepted
+from Rattle.path_confinement.specs use segments
+from RattleGenerated.Prelude use
+    Bool, Err, List, None, Ok, Option, Result, Some, [], length, true, ℕ, ◌≡◌
+from native.List use drop-length, elements, lengths, take-length
+from std.List use append-nil, append_assoc
+from std.Logic use inl, inr
+from std.Path use refl, sym
+
+pub mod Paths
+
+-- Lists, slice equality, push/pop, and lengths. Path lemmas live in Paths.antt.
+pub ruleset default_tactic = (with_elements, with_lists, append_assoc, elements, lengths)
+
+pub collect_segments-skip-preserved {𝓁} : collect_segments-skip-preserved-goal {𝓁}
+collect_segments-skip-preserved known = grind
+
+pub collect_segments-scan-preserved {𝓁} : collect_segments-scan-preserved-goal {𝓁}
+collect_segments-scan-preserved known = grind
+
+pub collect_segments-scan-smaller {𝓁} : collect_segments-scan-smaller-goal {𝓁}
+collect_segments-scan-smaller known = grind
+
+pub collect_segments-returns {𝓁} : collect_segments-returns-goal {𝓁}
+unfolding segments
+collect_segments-returns known = grind (drop-length known.args.path.now, append-nil known.scan.segs)
+
+pub apply_segments-apply-init {𝓁} : apply_segments-apply-init-goal {𝓁}
+apply_segments-apply-init known = grind
+
+pub apply_segments-returns-else-root {𝓁} : apply_segments-returns-else-root-goal {𝓁}
+apply_segments-returns-else-root known = grind
+
+pub apply_segments-apply-preserved {𝓁} : apply_segments-apply-preserved-goal {𝓁}
+apply_segments-apply-preserved known = grind
+
+pub apply_segments-returns {𝓁} : apply_segments-returns-goal {𝓁}
+apply_segments-returns known = grind
+
+pub join_segments-join-preserved {𝓁} : join_segments-join-preserved-goal {𝓁}
+join_segments-join-preserved known = grind
+
+pub join_segments-returns {𝓁} : join_segments-returns-goal {𝓁}
+join_segments-returns known = grind (take-length known.args.segs.now)
+
+pub confine-returns-clause-safe {𝓁} : confine-returns-clause-safe-goal {𝓁}
+confine-returns-clause-safe known = grind
+
+pub confine-returns-clause-complete {𝓁} : confine-returns-clause-complete-goal {𝓁}
+confine-returns-clause-complete known harmless = grind
+

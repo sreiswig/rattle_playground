@@ -1,0 +1,162 @@
+-- Copyright 2026 Sam Reiswig
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Path confinement as a pure function of bytes. No filesystem and no symbolic links.
+--
+-- Byte policy, preserved rather than rejected:
+-- - `/` (47) is the only separator.
+-- - NUL (0), backslash (92), and `%` (37) are ordinary name bytes.
+-- - Percent-encoded text such as `%2e%2e` is a normal segment, not `..`.
+-- - A segment is `.` or `..` only when its bytes are exactly those names.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.path_confinement.types use Absolute, EmptyBase, Escape, Reject
+from RattleGenerated.Prelude use
+    Bool, Err, List, None, Ok, Option, Result, Some, [], cond, eqb, false, length, true,
+    ⊤, ◌&&◌, ◌++◌, ◌∷◌, ◌≡◌, ◌||◌
+from native.Bool use eqb as eq_byte, ltb
+from native.List use drop, take
+from std.Bool use not
+from std.List use reverse
+
+abbrev pub slash : ℕ
+slash = 47
+
+abbrev pub dot : ℕ
+dot = 46
+
+abbrev pub nul : ℕ
+nul = 0
+
+abbrev pub backslash : ℕ
+backslash = 92
+
+abbrev pub percent : ℕ
+percent = 37
+
+abbrev pub is_slash : ℕ → Bool
+is_slash b = eq_byte b slash
+
+abbrev pub is_absolute : List ℕ → Bool
+is_absolute [] = false
+is_absolute (b ∷ _) = is_slash b
+
+-- Structural scan: `cur` is the current name, reversed.
+abbrev pub scan : List ℕ → List ℕ → List (List ℕ)
+scan cur [] = cond (eqb (length cur) 0) [] [ reverse cur ]
+scan cur (b ∷ rest) =
+    cond (is_slash b)
+      (cond (eqb (length cur) 0) (scan [] rest) (reverse cur ∷ scan [] rest))
+      (scan (b ∷ cur) rest)
+
+abbrev pub segments : List ℕ → List (List ℕ)
+segments path = scan [] path
+
+abbrev pub is_dot : List ℕ → Bool
+is_dot (b ∷ []) = eq_byte b dot
+is_dot _ = false
+
+abbrev pub is_dotdot : List ℕ → Bool
+is_dotdot (a ∷ b ∷ []) = eq_byte a dot && eq_byte b dot
+is_dotdot _ = false
+
+abbrev pub has_slash : List ℕ → Bool
+has_slash [] = false
+has_slash (b ∷ rest) = is_slash b || has_slash rest
+
+abbrev pub segment_ok : List ℕ → Bool
+segment_ok seg = not (eqb (length seg) 0 || has_slash seg)
+
+abbrev pub all_segment_ok : List (List ℕ) → Bool
+all_segment_ok [] = true
+all_segment_ok (seg ∷ rest) = segment_ok seg && all_segment_ok rest
+
+abbrev pub is_normal : List ℕ → Bool
+is_normal seg = not (eqb (length seg) 0 || is_dot seg || is_dotdot seg || has_slash seg)
+
+abbrev pub all_normal : List (List ℕ) → Bool
+all_normal [] = true
+all_normal (seg ∷ rest) = is_normal seg && all_normal rest
+
+abbrev pub no_dotdot : List (List ℕ) → Bool
+no_dotdot [] = true
+no_dotdot (seg ∷ rest) = not (is_dotdot seg) && no_dotdot rest
+
+-- `floor` is how many leading segments must stay. `root` says that `..` at the floor is a no-op,
+-- which is how an absolute path treats `/..`.
+abbrev pub walk : (floor : ℕ) (root : Bool) → List (List ℕ) → List (List ℕ) → Option (List (List ℕ))
+walk floor root stack [] = Some stack
+walk floor root stack (seg ∷ rest) =
+    cond (is_dot seg) (walk floor root stack rest)
+      (cond (is_dotdot seg)
+        (cond (eqb (length stack) floor)
+          (cond root (walk floor root stack rest) None)
+          (cond (ltb floor (length stack)) (walk floor root (take (length stack - 1) stack) rest) None))
+        (walk floor root (stack ++ [ seg ]) rest))
+
+abbrev pub normalize : Bool → List (List ℕ) → Option (List (List ℕ))
+normalize root names = walk 0 root [] names
+
+abbrev pub intercalate_slash : List (List ℕ) → List ℕ
+intercalate_slash [] = []
+intercalate_slash (seg ∷ rest) =
+    cond (eqb (length rest) 0) seg (seg ++ [ slash ] ++ intercalate_slash rest)
+
+abbrev pub join : Bool → List (List ℕ) → List ℕ
+join true segs = [ slash ] ++ intercalate_slash segs
+join false [] = [ dot ]
+join false segs = intercalate_slash segs
+
+abbrev pub confined : List ℕ → List ℕ → Result (List ℕ) Reject
+confined base requested =
+    cond (eqb (length base) 0) (Err EmptyBase)
+      (cond (is_absolute requested) (Err Absolute)
+        (elim (normalize (is_absolute base) (segments base)) [
+            None ↦ Err Escape
+          | Some base_stack ↦
+              elim (walk (length base_stack) false base_stack (segments requested)) [
+                  None ↦ Err Escape
+                | Some stack ↦ Ok (join (is_absolute base) stack)
+              ]
+        ]))
+
+-- A returned path is the normalized base, then only normal segments.
+abbrev pub stays_under : List ℕ → List ℕ → Type 0
+stays_under base path =
+    elim (normalize (is_absolute base) (segments base)) [
+        None ↦ ⊥
+      | Some base_stack ↦
+          (extra : List (List ℕ))
+          × (all_normal extra ≡ true)
+          × (path ≡ join (is_absolute base) (base_stack ++ extra))
+    ]
+
+abbrev pub is_ok : {E : Type 0} → Result (List ℕ) E → Bool
+is_ok (Ok _) = true
+is_ok (Err _) = false
+
+abbrev pub is_err : {E : Type 0} → Result (List ℕ) E → Bool
+is_err (Ok _) = false
+is_err (Err _) = true
+
+abbrev pub is_some : {A : Type 0} → Option A → Bool
+is_some (Some _) = true
+is_some None = false
+
+-- Relative request with no `..` segment, and a base that itself normalizes.
+abbrev pub harmless : List ℕ → List ℕ → Type 0
+harmless base requested =
+    (0 < length base)
+    × (is_absolute requested ≡ false)
+    × (no_dotdot (segments requested) ≡ true)
+    × (is_some (normalize (is_absolute base) (segments base)) ≡ true)
+
+-- Rejection cases, kept apart from the normalization claim.
+abbrev pub rejects_empty_base : List ℕ → List ℕ → Type 0
+rejects_empty_base base requested =
+    (length base ≡ 0) → (confined base requested ≡ Err EmptyBase)
+
+abbrev pub rejects_absolute : List ℕ → List ℕ → Type 0
+rejects_absolute base requested =
+    (0 < length base) × (is_absolute requested ≡ true)
+      → (confined base requested ≡ Err Absolute)

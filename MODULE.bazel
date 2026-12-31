@@ -1,0 +1,13 @@
+# Copyright 2026 Sam Reiswig
+# SPDX-License-Identifier: Apache-2.0
+
+"""Playground module that checks Rattle examples against a local compiler tree."""
+
+module(name = "rattle_playground")
+
+bazel_dep(name = "rattle")
+local_path_override(
+    module_name = "rattle",
+    # `make check` points this symlink at a built Rattle tree.
+    path = ".rattle",
+)

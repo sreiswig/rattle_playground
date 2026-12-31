@@ -1,0 +1,190 @@
+command: bazel build //examples/path_confinement:path_confinement
+cwd: /workspace
+branch: cursor/rattle-path-confinement-52db
+date: 2026-12-31
+rattle commit: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+compiler: /tmp/rattle-build/src/rattle/build/rattle
+exit code: 1
+note: round 3. scan_step and walk_extends now check. apply-init, collect_segments returns, and join_segments returns closed. The proof did not pass.
+
+ERROR: /workspace/examples/path_confinement/BUILD.bazel:6:15: Checking the theorem of //examples/path_confinement:path_confinement failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //examples/path_confinement:path_confinement) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name path_confinement --output bazel-out/k8-fastbuild/bin/examples/path_confinement/path_confinement.theorem --threads 12 ... (remaining 114 arguments skipped)
+error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` — `grind` found no proof.
+  --> examples/path_confinement/proofs/Lib.antt:30:41
+   |
+30 | collect_segments-skip-preserved known = grind
+   |                                         ^^^^^
+      It did not look into `segments known.args.path.now`, `known.scan.segs ++ segments (drop known.i.result known.args.path.now)`
+      whether `known.scan.segs ++ segments (drop known.i.result known.args.path.now)` is `segments known.args.path.now`
+      nor every instance of a hypothesis that holds for all values of a variable, so these may not break the goal: the goal fails, where it asks for `known.scan.segs ++ segments (drop known.i.result known.args.path.now) ≡ segments known.args.path.now`
+      at `known.i.result` = `2`, `length known.args.path.now` = `2`, `known.skip.i` = `1`, `known.target.pointer_size` = `bits64`, `word_bytes known.target` = `8`, `256 ^ word_bytes known.target` = `18446744073709551616`, `known.element-path.value` = `47`, `known.len-2.result` = `2`, `known.len.result` = `2`, `2 ^ usize_bits` = `18446744073709551616`, `known.new-segs.result` = `[]`, `known.scan.i` =
+        `0`, and 3 more terms
+      the first search took no instance of `known.ranges-scan.segs-facts.1`, `known.new-segs.range-facts.1` (if the goal needs one, list it with its arguments)
+      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from RattleGenerated.Prelude use usize_bits, ◌^◌; from RattleLanguage.Target use bits64, word_bytes; from native.List use drop; from std.List use ◌++◌)
+
+error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` — `grind` found no proof.
+  --> examples/path_confinement/proofs/Lib.antt:33:41
+   |
+33 | collect_segments-scan-preserved known = grind
+   |                                         ^^^^^
+      It did not look into `segments known.args.path.now`, `known.borrow-push.new ++ segments (drop known.name.i known.args.path.now)`
+      whether `known.borrow-push.new ++ segments (drop known.name.i known.args.path.now)` is `segments known.args.path.now`
+      nor every instance of a hypothesis that holds for all values of a variable, so these may not break the goal: the goal fails, where it asks for `known.borrow-push.new ++ segments (drop known.name.i known.args.path.now) ≡ segments known.args.path.now`
+      at `known.name.i` = `2`, `length known.args.path.now` = `2`, `known.target.pointer_size` = `bits64`, `word_bytes known.target` = `8`, `256 ^ word_bytes known.target` = `18446744073709551616`, `known.skip.i` = `1`, `known.len-4.result` = `2`, `known.len-3.result` = `2`, `known.len-2.result` = `2`, `known.len.result` = `2`, `2 ^ usize_bits` = `18446744073709551616`, `known.new-segs.result` =
+        `[]`, and 7 more terms
+      the first search took no instance of `known.index.range-items`, `known.copy_bytes.range-facts.1`, `known.ranges-returned-segs.segs-facts.1` (if the goal needs one, list it with its arguments)
+      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from RattleGenerated.Prelude use usize_bits, ◌^◌; from RattleLanguage.Target use bits64, word_bytes; from native.List use drop; from std.List use ◌++◌)
+
+error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` — `grind` found no proof.
+  --> examples/path_confinement/proofs/Lib.antt:36:39
+   |
+36 | collect_segments-scan-smaller known = grind
+   |                                       ^^^^^
+      It did not look into `length known.args.path.now`, `length_in {𝓁} ℕ known.index.result.now`, `between known.args.path.now known.skip.i known.name.i`, nor every instance of a hypothesis that holds for all values of a variable, so these may not break the goal: the goal fails, where it asks for
+        `Less {𝓁} (length known.args.path.now - known.name.i) (length known.args.path.now - known.scan.i)`
+      at `length known.args.path.now - known.scan.i` = `1`, `length known.args.path.now - known.name.i` = `2`, `length known.args.path.now` = `3`, `known.scan.i` = `2`, `known.name.i` = `1`, `known.target.pointer_size` = `bits64`, `word_bytes known.target` = `8`, `256 ^ word_bytes known.target` = `18446744073709551616`, `known.len-4.result` = `3`, `known.len-3.result` = `3`, `known.len-2.result` =
+        `3`, `known.len.result` = `3`, and 12 more terms
+      the first search took no instance of `known.index.range-items`, `known.copy_bytes.range-facts.1`, `known.ranges-returned-segs.segs-facts.1` (if the goal needs one, list it with its arguments)
+      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from Rattle.core.specs.Sequences.Slice use between; from RattleGenerated.Prelude use ◌-◌, ◌^◌; from RattleLanguage.Target use bits64, word_bytes; from RattleTyping.Proofs.Citations use Less; from RattleTyping.Ranges use length_in)
+
+error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` — `grind` found no proof.
+  --> examples/path_confinement/proofs/Lib.antt:46:42
+   |
+46 | apply_segments-returns-else-root known = grind
+   |                                          ^^^^^
+      It did not look into `walk known.args.floor known.args.root known.args.stack.old known.args.segs.now`, `2 ^ this_target.target.are_powers.0`, `2 ^ this_target.target.are_powers.1`
+      nor every instance of a hypothesis that holds for all values of a variable, so these may not break the goal: the goal fails, where it asks for `result-Result-make-Err {𝓁} ⊤ Reject-Value (Reject-make-Escape {𝓁}) ≡ Ok (tt {0})`
+      at `known.args.root` = `false`, `known.is_dotdot.result` = `true`, `known.target.pointer_size` = `bits64`, `word_bytes known.target` = `8`, `256 ^ word_bytes known.target` = `18446744073709551616`, `known.is_dot.result` = `false`, `known.as_slice-seg.result.now` = `x'' ∷ x3`, `length_in {𝓁} ℕ known.as_slice-seg.result.now` = `2`, `is_dotdot known.as_slice-seg.result.now` = `true`,
+        `known.element-value.value` = `x'' ∷ x3`, `is_dot known.as_slice-seg.result.now` = `false`, `known.len.result` = `1`, and 13 more terms
+      the first search took no instance of `known.as_slice-seg.range-items`, `known.ranges-value.value-facts.1`, `known.ranges-apply.stack-facts.1` (if the goal needs one, list it with its arguments)
+      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from Rattle.core.contracts use result-Result-make-Err; from Rattle.path_confinement.contracts use Reject-Value, Reject-make-Escape; from Rattle.path_confinement.specs use is_dot, is_dotdot, walk; from RattleGenerated.Prelude use false, ⊤, ◌^◌; from RattleLanguage.Target use bits64, word_bytes; from RattleTyping.Ranges use length_in; from std.List use ◌∷◌)
+
+error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` — `grind` found no proof.
+  --> examples/path_confinement/proofs/Lib.antt:49:40
+   |
+49 | apply_segments-apply-preserved known = grind
+   |                                        ^^^^^
+      It did not look into `walk known.args.floor known.args.root known.args.stack.old (take known.if-is_dot.i known.args.segs.now)`, `take known.if-is_dot.i known.args.segs.now`
+      `length known.if-is_dot.stack`, nor every instance of a hypothesis that holds for all values of a variable, so these may not break the goal: the goal fails, where it asks for `walk known.args.floor known.args.root known.args.stack.old (take known.if-is_dot.i known.args.segs.now) ≡ Some known.if-is_dot.stack`
+      at `walk known.args.floor known.args.root known.args.stack.old (take known.if-is_dot.i known.args.segs.now)` = `None`, `known.if-is_dot.i` = `1`, `known.args.floor` = `0`
+      `length known.args.segs.now` = `1`, `known.target.pointer_size` = `bits64`, `word_bytes known.target` = `8`, `256 ^ word_bytes known.target` = `18446744073709551616`, `known.as_slice-seg.result.now` = `x'' ∷ x3`, `length_in {𝓁} ℕ known.as_slice-seg.result.now` = `1`, `get_elem? known.deref.result.now known.apply.i` = `Some known.element-value.value`, `known.element-value.value` =
+        `x'' ∷ x3`, `known.is_dot.result` = `true`, and 11 more terms
+      the first search took no instance of `known.ranges-if-is_dot.stack-facts.1`, `known.as_slice-seg.range-items`, `known.ranges-value.value-facts.1` (if the goal needs one, list it with its arguments)
+      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from Rattle.path_confinement.specs use walk; from RattleGenerated.Prelude use ◌^◌; from RattleLanguage.Target use bits64, word_bytes; from RattleTyping.Ranges use length_in; from native.List use get_elem?, take; from std.List use ◌∷◌)
+
+error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` — `grind` found no proof.
+  --> examples/path_confinement/proofs/Lib.antt:52:32
+   |
+52 | apply_segments-returns known = grind
+   |                                ^^^^^
+      It did not look into `walk known.args.floor known.args.root known.args.stack.old known.args.segs.now`, `2 ^ this_target.target.are_powers.0`, `2 ^ this_target.target.are_powers.1`
+      nor every instance of a hypothesis that holds for all values of a variable, so these may not break the goal: the goal fails, where it asks for `result-Result-make-Ok {𝓁} ⊤ Reject-Value record {} ≡ Err Escape`
+      at `known.target.pointer_size` = `bits64`, `word_bytes known.target` = `8`, `256 ^ word_bytes known.target` = `18446744073709551616`, `2 ^ usize_bits` = `18446744073709551616`, `known.args.floor` = `0`, `known.len.result` = `0`, `known.apply.i` = `0`, `length known.apply.stack` = `0`, `length known.args.segs.now` = `0`, `length known.args.stack.old` = `0`,
+        `walk known.args.floor known.args.root known.args.stack.old known.args.segs.now`
+      = `None`, `walk known.args.floor known.args.root known.args.stack.old (take known.apply.i known.args.segs.now)` = `Some known.apply.stack`
+      the first search took no instance of `known.ranges-apply.stack-facts.1`, `known.ranges.stack-facts.1`, `known.ranges.segs-facts.1` (if the goal needs one, list it with its arguments)
+      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from Rattle.core.contracts use result-Result-make-Ok; from Rattle.path_confinement.contracts use Reject-Value; from Rattle.path_confinement.specs use walk; from Rattle.path_confinement.types use Escape; from RattleGenerated.Prelude use usize_bits, ⊤, ◌^◌; from RattleLanguage.Target use bits64, word_bytes; from native.List use take)
+
+error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` — `grind` found no proof.
+  --> examples/path_confinement/proofs/Lib.antt:55:38
+   |
+55 | join_segments-join-preserved known = grind
+   |                                      ^^^^^
+      It did not look into `intercalate_slash (take known.i.result known.args.segs.now)`, `take known.i.result known.args.segs.now`, whether `intercalate_slash (take known.join.i known.args.segs.now) ++ 47 ∷ [] ++ known.as_slice.result.now`
+      is `intercalate_slash (take known.i.result known.args.segs.now)`, nor every instance of a hypothesis that holds for all values of a variable, so these may not break the goal: the goal fails, where it asks for `intercalate_slash (take known.join.i known.args.segs.now) ++ slash ∷ [] ++ known.as_slice.result.now ≡ intercalate_slash (take known.i.result known.args.segs.now)`
+      at `known.i.result` = `2`, `known.join.i` = `1`, `length known.args.segs.now` = `2`, `known.target.pointer_size` = `bits64`, `word_bytes known.target` = `8`, `256 ^ word_bytes known.target` = `18446744073709551616`, `get_elem? known.deref.result.now known.join.i` = `Some known.element-value.value`, `known.borrow-extend_from_copies.new` =
+        `47 ∷ (intercalate_slash (take known.join.i known.args.segs.now) ++ 47 ∷ [] ++ known.as_slice.result.now)`
+      `known.if-i-gt0.out` = `47 ∷ (intercalate_slash (take known.join.i known.args.segs.now) ++ 47 ∷ [])`, `known.if-i-gt0.out ++ known.as_slice.result.now`
+      = `47 ∷ (intercalate_slash (take known.join.i known.args.segs.now) ++ 47 ∷ [] ++ known.as_slice.result.now)`, `length known.borrow-extend_from_copies.new` = `1`
+      `length_in {𝓁} (vec-Vec-Value ℕ alloc-Global-Value) known.deref.result.now` = `2`, and 22 more terms
+      the first search took no instance of `known.as_slice.range-items`, `known.ranges-returned-out.out-facts.1`, `known.ranges-value.value-facts.1` (if the goal needs one, list it with its arguments)
+      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from Rattle.alloc.crate.declarations use alloc-Global-Value, vec-Vec-Value; from Rattle.path_confinement.specs use intercalate_slash, slash; from RattleGenerated.Prelude use ◌^◌; from RattleLanguage.Target use bits64, word_bytes; from RattleTyping.Ranges use length_in; from native.List use get_elem?, take; from std.List use ◌++◌, ◌∷◌)
+
+error: write each value, and call `grind` for each other field: `(v, grind L, grind L)` for a value and two fields after it — `grind` builds no proof here
+  --> examples/path_confinement/proofs/Lib.antt:61:37
+   |
+61 | confine-returns-clause-safe known = grind
+   |                                     ^^^^^
+      it met a field that is a value, and found no value for it at which it proves the later fields
+      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`
+
+error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` — `grind` found no proof.
+  --> examples/path_confinement/proofs/Lib.antt:64:50
+   |
+64 | confine-returns-clause-complete known harmless = grind
+   |                                                  ^^^^^
+      It did not look into `no_dotdot (segments known.args.requested.now)`, `normalize (is_absolute known.args.base.now) (segments known.args.base.now)`, `2 ^ this_target.target.are_powers.0`
+      nor every instance of a hypothesis that holds for all values of a variable, so these may not break the goal: the goal fails, where it asks for `is_ok known.match-apply_segments.value ≡ true`, at `is_ok known.match-apply_segments.value` = `false`, `known.match-apply_segments.value` = `Err x3`, `known.args.base.now` = `x11 ∷ x12`, `length known.args.base.now` = `1`, `known.args.requested.now`
+        = `x7 ∷ x8`, `is_absolute known.args.requested.now` = `false`, `no_dotdot (segments known.args.requested.now)` = `true`, `is_absolute known.args.base.now` = `false`, `known.target.pointer_size` = `bits64`, `word_bytes known.target` = `8`, `256 ^ word_bytes known.target` = `18446744073709551616`, `known.is_absolute-absolute.result` = `false`, and 14 more terms
+      the first search took no instance of `known.ranges-match-apply_segments.stack-facts.1`, `known.collect_segments.range-facts.1`, `known.ranges-returned-stack.stack-facts.1` (if the goal needs one, list it with its arguments)
+      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from Rattle.path_confinement.specs use is_absolute, is_ok, no_dotdot, normalize; from RattleGenerated.Prelude use false, ◌^◌; from RattleLanguage.Target use bits64, word_bytes; from std.List use ◌∷◌)
+
+error: `apply_segments` has goals that its tactic doesn't prove
+  --> examples/path_confinement/src/lib.rt:73:1
+   |
+73 | fn apply_segments(
+   | ^
+    given apply : apply_segments-apply → Type κ
+    given apply-measure : apply_segments-apply-measure → ℕ
+      -- apply_segments-apply is { this-call : ThisCall; args : { stack : MutValue (vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value); floor : ℕ; root : Bool; segs : RefValue (vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value); }; stack : MutValue (vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value); stack-initial : MutValue (vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value); floor : ℕ; root : Bool; segs : RefValue (vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value); i : ℕ; i-initial : ℕ; target : Target; }
+      -- apply_segments-apply-measure is { args : { stack : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; floor : ℕ; root : Bool; segs : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; }; stack : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; floor : ℕ; root : Bool; segs : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; i : ℕ; }
+      this-call : ThisCall
+      args : { stack : MutValue (vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value); floor : ℕ; root : Bool; segs : RefValue (vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value); }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { stack-facts : vec-Vec-facts (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value target (λ item. vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 8)) (λ item. NoFact) item) (λ item. NoFact) args.stack.old; floor : args.floor < (address_space target); segs-facts : vec-Vec-facts (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value target (λ item. vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 8)) (λ item. NoFact) item) (λ item. NoFact) args.segs.now; }
+      apply : { stack : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; i : ℕ; invariant : apply_segments.apply { this-call = this-call; args = args; stack = { old = apply.stack; new = args.stack.new; }; floor = args.floor; root = args.root; segs = args.segs; i = apply.i; stack-initial = args.stack; i-initial = 0; target = target; }; }
+      ranges-apply : { stack-facts; i : apply.i < (address_space target); }
+      len : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.segs, result = len.result; }; range : len.result < (address_space target); }
+      apply-test : { is : apply.i < len.result; }
+      deref : { result : slice-RefSlice-Value (vec-Vec-Value ℕ alloc-Global-Value); ensures : { value : ⟦has_elements self.now result.now⟧ where self = { now = args.segs.now; }, result = deref.result; }; range-length : (length deref.result.now) < (address_space target); range-items-facts : EachItem (vec-Vec-Value ℕ alloc-Global-Value) (λ item. vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 8)) (λ item. NoFact) item) deref.result.now; }
+      element-value : { value : vec-Vec-Value ℕ alloc-Global-Value; is : get_elem? deref.result.now apply.i ≡ Some element-value.value; }
+      ranges-value : { value-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 8)) (λ item. NoFact) element-value.value; }
+      as_slice-seg : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦result.now ≡ self.now⟧ where self = { now = element-value.value; }, result = as_slice-seg.result; }; range-length; range-items : EachItem ℕ (λ item. item < (2 ^ 8)) as_slice-seg.result.now; }
+      is_dot : { result : Bool; ensures : { value : ⟦result ≡ specs.is_dot seg.now⟧ where seg = as_slice-seg.result, result = is_dot.result; }; }
+      if-is_dot : { is : is_dot.result ≡ true; }
+      -- no longer known: if-is_dot
+      if-is_dot : { is : is_dot.result ≡ false; }
+      is_dotdot : { result : Bool; ensures : { value : ⟦result ≡ specs.is_dotdot seg.now⟧ where seg = as_slice-seg.result, result = is_dotdot.result; }; }
+      if-is_dotdot : { is : is_dotdot.result ≡ true; }
+      len-then-is_dotdot : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = { now = apply.stack; }, result = len-then-is_dotdot.result; }; range : len-then-is_dotdot.result < (address_space target); }
+      if-len-floor : { is : len-then-is_dotdot.result ≡ args.floor; }
+      if-root : { is : args.root ≡ true; }
+      -- no longer known: if-root
+      if-root : { is : args.root ≡ false; }
+      end-stack : args.stack.new ≡ apply.stack
+      -- no longer known: if-len-floor, if-root, end-stack
+      if-len-floor : { is : ¬ (len-then-is_dotdot.result ≡ args.floor); }
+      len-else-len-floor : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = { now = apply.stack; }, result = len-else-len-floor.result; }; range : len-else-len-floor.result < (address_space target); }
+      if-floor-len : { is : args.floor < len-else-len-floor.result; }
+      borrow-pop : { new : vec-Vec-Value (vec-Vec-Value ℕ alloc-Global-Value) alloc-Global-Value; }
+      pop : { result : option-Option-Value (vec-Vec-Value ℕ alloc-Global-Value); ensures : ⟦last : result ≡ specs.vec.get_elem? self.old (length self.old - 1); rest : self.new ≡ take (length self.old - 1) self.old; some : result ≡ None → length self.old ≡ 0⟧ where self = { old = apply.stack; new = borrow-pop.new; }, result = pop.result; range-variants : { Some : (this-field-0 : vec-Vec-Value ℕ alloc-Global-Value) → (pop.result ≡ option-Option-make-Some (vec-Vec-Value ℕ alloc-Global-Value) this-field-0) → vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 8)) (λ item. NoFact) this-field-0; }; }
+      ranges-returned-stack : { stack-facts; }
+      drop-value : ⟦dropped self⟧ where self = pop.result
+      -- no longer known: if-floor-len, borrow-pop, pop, ranges-returned-stack, drop-value
+      if-floor-len : { is : len-else-len-floor.result ≤ args.floor; }
+      end-stack : args.stack.new ≡ apply.stack
+    goal returns-else-floor-len, line 102 : ⟦elim (specs.walk floor root stack.old segs.now) [ None ↦ result ≡ Err types.Escape | Some done ↦ result ≡ Ok tt × stack.new ≡ done ]⟧ where stack = args.stack, floor = args.floor, root = args.root, segs = args.segs, result = result-Result-make-Err ⊤ Reject-Value Reject-make-Escape
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.path_confinement.crate.needs use apply_segments-returns-else-floor-len-goal
+      pub apply_segments-returns-else-floor-len {𝓁} : apply_segments-returns-else-floor-len-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      apply_segments-returns-else-floor-len known = grind_qf
+
+found 10 errors
+Target //examples/path_confinement:path_confinement failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 4.795s, Critical Path: 4.42s
+INFO: 5 processes: 63 action cache hit, 5 internal.
+ERROR: Build did NOT complete successfully
